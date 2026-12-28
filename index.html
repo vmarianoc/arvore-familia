@@ -2,200 +2,182 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nossa Árvore da Família</title>
-  <meta name="description" content="Explore o desenho interativo da árvore da família, expanda gerações ao clicar e ajude a completar pais, irmãos, datas e histórias." />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Nossa Árvore da Família" />
-  <meta property="og:description" content="Clique nos cartões da árvore para expandir gerações e ajude a completar nossa história." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Árvore da família</title>
+  <meta name="description" content="Explore a árvore genealógica da família, expanda gerações ao clicar e envie pistas, irmãos, pais ou datas." />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero">
-    <div class="container hero-inner">
-      <div class="hero-top">
-        <div>
-          <p class="eyebrow" id="heroPlaces">Memória &amp; Raízes da Família</p>
-          <h1 id="heroTitle">Nossa Árvore da Família</h1>
-          <p class="hero-subtitle" id="heroSubtitle">
-            Clique nos cartões para ir expandindo os pais e antepassados. Você pode completar datas, irmãos, cônjuges ou histórias em qualquer ponto.
-          </p>
-        </div>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="openGeneralBtn">+ Enviar pessoa ou história</button>
-        </div>
+  <!-- Navigation bar (Liquid Glass) -->
+  <header class="navbar glass">
+    <div class="navbar-inner">
+      <div class="navbar-titles">
+        <h1 id="heroTitle" class="navbar-title">Árvore da família</h1>
+        <p id="heroPlaces" class="navbar-subtitle">Bahia, Minas Gerais, Rio de Janeiro e Açores</p>
       </div>
+      <div class="navbar-actions">
+        <button type="button" class="btn-prominent" id="openGeneralBtn">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M10 4.5v11M4.5 10h11" stroke-linecap="round" />
+          </svg>
+          <span>Enviar pista</span>
+        </button>
+      </div>
+    </div>
 
-      <!-- Painel secreto de links (visível apenas com ?admin=1) -->
-      <div class="admin-panel" id="adminPanel" hidden>
-        <div class="admin-head">
-          <strong>Links prontos para enviar por família</strong>
-          <span>Cada link mostra só a árvore e as perguntas daquela família.</span>
-        </div>
+    <!-- Painel de links por família (visível apenas com ?admin=1) -->
+    <div class="admin-panel" id="adminPanel" hidden>
+      <div class="admin-inner">
+        <span class="admin-label">Links por família</span>
         <div class="admin-links" id="adminLinks"></div>
       </div>
     </div>
   </header>
 
-  <main class="main-content">
-    <!-- Desenho interativo da árvore (destaque principal) -->
-    <section class="tree-section" aria-labelledby="arvoreTitle">
-      <div class="container tree-header-bar">
-        <div>
-          <h2 id="arvoreTitle">Desenho da árvore</h2>
-          <p class="tree-tip">
-            Toque em <strong>▲ Expandir pais</strong> para subir gerações, ou use <strong>+ Pra cima</strong> e <strong>+ Pros lados</strong> para completar.
-          </p>
-        </div>
-        <div class="tree-toolbar" role="toolbar" aria-label="Controles da árvore">
-          <div class="legend">
-            <span class="badge badge-confirmed">Confirmado</span>
-            <span class="badge badge-clue">Pista</span>
-            <span class="badge badge-missing">Falta dado</span>
-          </div>
-          <div class="zoom-controls">
-            <button type="button" class="tool-btn" id="zoomOutBtn" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
-            <span class="zoom-label" id="zoomLabel">100%</span>
-            <button type="button" class="tool-btn" id="zoomInBtn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
-            <button type="button" class="tool-btn" id="centerTreeBtn" title="Centralizar na raiz">Centralizar</button>
-            <button type="button" class="tool-btn" id="resetTreeBtn" title="Recolher para visão inicial">Recolher</button>
-          </div>
+  <main class="main">
+    <!-- Desenho interativo da árvore -->
+    <section class="tree-stage" aria-label="Árvore genealógica interativa">
+      <div class="tree-hint-bar">
+        <p id="heroSubtitle" class="tree-hint-text">
+          Toque em expandir para subir gerações, ou toque em qualquer pessoa para adicionar pais, irmãos ou datas.
+        </p>
+        <div class="legend" aria-label="Legenda de status">
+          <span class="legend-item"><i class="dot dot-confirmed" aria-hidden="true"></i>Confirmado</span>
+          <span class="legend-item"><i class="dot dot-clue" aria-hidden="true"></i>Pista</span>
+          <span class="legend-item"><i class="dot dot-missing" aria-hidden="true"></i>Falta dado</span>
         </div>
       </div>
 
       <div class="tree-viewport" id="treeViewport">
-        <div class="tree-canvas" id="treeCanvas">
-          <!-- Árvore desenhada via app.js -->
-        </div>
+        <div class="tree-canvas" id="treeCanvas"></div>
+      </div>
+
+      <!-- Barra flutuante de controle (Liquid Glass) -->
+      <div class="floating-controls glass" role="toolbar" aria-label="Controles da árvore">
+        <button type="button" class="ctrl-btn" id="zoomOutBtn" aria-label="Diminuir zoom" title="Diminuir zoom">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M5 10h10" stroke-linecap="round" />
+          </svg>
+        </button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button type="button" class="ctrl-btn" id="zoomInBtn" aria-label="Aumentar zoom" title="Aumentar zoom">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M10 5v10M5 10h10" stroke-linecap="round" />
+          </svg>
+        </button>
+        <span class="ctrl-sep" aria-hidden="true"></span>
+        <button type="button" class="ctrl-btn ctrl-btn-text" id="centerTreeBtn">Centralizar</button>
+        <button type="button" class="ctrl-btn ctrl-btn-text" id="resetTreeBtn">Recolher</button>
       </div>
     </section>
 
     <!-- Perguntas abertas APENAS desta família (oculto na raiz sem ?ramo=) -->
-    <section class="container section" id="missionsSection" aria-labelledby="missoesTitle" hidden>
-      <div class="section-header">
-        <div>
-          <p class="section-kicker">Ajude a fechar estas lacunas</p>
-          <h2 id="missoesTitle">Perguntas abertas desta família</h2>
+    <section class="missions-section" id="missionsSection" aria-labelledby="missoesTitle" hidden>
+      <div class="section-wrap">
+        <div class="section-head">
+          <h2 id="missoesTitle">Perguntas desta família</h2>
+          <p>Toque em um item para enviar o que você lembra.</p>
         </div>
-        <p class="section-desc">Toque em uma pergunta para enviar o que você lembra pelo WhatsApp.</p>
-      </div>
-      <div class="missions-grid" id="missionsGrid"></div>
-    </section>
-
-    <!-- Como funciona -->
-    <section class="container section">
-      <div class="info-strip">
-        <h2>Como completar a árvore</h2>
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">1</span>
-            <h3>Explore clicando</h3>
-            <p>A árvore começa simples. Clique em <strong>▲ Expandir pais</strong> para abrir os antepassados que já encontramos.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">2</span>
-            <h3>Complete pra cima ou pros lados</h3>
-            <p>Em qualquer pessoa você pode informar pais/avós (pra cima), irmãos/cônjuges (pros lados), datas ou fotos.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">3</span>
-            <h3>Envio rápido pelo WhatsApp</h3>
-            <p>O site monta a mensagem pronta sem precisar criar conta. Revisamos tudo antes de atualizar o mapa oficial.</p>
-          </div>
-        </div>
+        <div class="grouped-list" id="missionsGrid"></div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="container footer-inner">
-      <p>
-        <strong>Privacidade:</strong> pessoas vivas aparecem apenas com o primeiro nome, sem datas ou dados pessoais.
-      </p>
-      <p class="footer-note" id="lastUpdatedNote"></p>
+    <div class="section-wrap footer-inner">
+      <span>Pessoas vivas aparecem apenas com o primeiro nome por privacidade.</span>
+      <span id="lastUpdatedNote"></span>
     </div>
   </footer>
 
-  <!-- Modal de Detalhes da Pessoa -->
-  <div class="modal-backdrop" id="detailModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
-      <div class="modal-header">
-        <div>
-          <p class="modal-kicker" id="detailRelation">Pessoa na árvore</p>
-          <h2 id="detailName">Nome</h2>
+  <!-- Sheet de Detalhes da Pessoa -->
+  <div class="sheet-backdrop" id="detailModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailName">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <button type="button" class="sheet-cancel" id="closeDetailBtn">Fechar</button>
+        <div class="sheet-title-wrap">
+          <h2 id="detailName" class="sheet-title">Nome</h2>
+          <p id="detailRelation" class="sheet-sub">Relação</p>
         </div>
-        <button type="button" class="icon-btn" id="closeDetailBtn" aria-label="Fechar">&times;</button>
+        <span class="sheet-spacer" aria-hidden="true"></span>
       </div>
-      <div class="modal-body" id="detailBody"></div>
+      <div class="sheet-body" id="detailBody"></div>
     </div>
   </div>
 
-  <!-- Modal de Contribuição -->
-  <div class="modal-backdrop" id="contributeModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <div>
-          <p class="modal-kicker" id="modalBranchLabel">Contribuição para a árvore</p>
-          <h2 id="modalTitle">Enviar informação</h2>
+  <!-- Sheet de Contribuição -->
+  <div class="sheet-backdrop" id="contributeModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <button type="button" class="sheet-cancel" id="closeModalBtn">Cancelar</button>
+        <div class="sheet-title-wrap">
+          <h2 id="modalTitle" class="sheet-title">Enviar pista</h2>
+          <p id="modalBranchLabel" class="sheet-sub">Árvore da família</p>
         </div>
-        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Fechar janela">&times;</button>
+        <span class="sheet-spacer" aria-hidden="true"></span>
       </div>
 
-      <div class="modal-body">
-        <div class="modal-hint" id="modalHint" hidden></div>
+      <div class="sheet-body">
+        <div class="sheet-hint" id="modalHint" hidden></div>
 
         <form id="contributeForm" novalidate>
-          <div class="form-group">
-            <label for="subjectInput">Sobre quem é a informação?</label>
-            <input type="text" id="subjectInput" required placeholder="Ex.: Irmão da Delfina, ou pais do José Carneiro" />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="senderNameInput">Seu nome</label>
-              <input type="text" id="senderNameInput" required placeholder="Ex.: Maria" />
+          <div class="grouped-fields">
+            <div class="field-row">
+              <label for="subjectInput">Sobre quem é</label>
+              <input type="text" id="subjectInput" required placeholder="Ex.: Irmão da Delfina ou pais do José" />
             </div>
-            <div class="form-group">
-              <label for="senderRelInput">Seu parentesco (opcional)</label>
-              <input type="text" id="senderRelInput" placeholder="Ex.: sobrinha, primo, neto" />
+
+            <div class="field-row">
+              <label for="categorySelect">Onde entra na árvore</label>
+              <select id="categorySelect">
+                <option value="Pra cima (pais ou avós)">Pra cima: pais ou avós</option>
+                <option value="Pros lados (irmãos, cônjuge ou parentes)">Pros lados: irmãos, cônjuge ou tios</option>
+                <option value="Pra baixo (filhos ou descendentes)">Pra baixo: filhos ou netos</option>
+                <option value="Datas, cidades ou correção">Datas, cidades ou correção</option>
+                <option value="História, foto ou certidão">História, foto antiga ou certidão</option>
+              </select>
             </div>
+
+            <div class="field-split">
+              <div class="field-row">
+                <label for="senderNameInput">Seu nome</label>
+                <input type="text" id="senderNameInput" required placeholder="Ex.: Maria" />
+              </div>
+              <div class="field-row">
+                <label for="senderRelInput">Parentesco (opcional)</label>
+                <input type="text" id="senderRelInput" placeholder="Ex.: sobrinha, primo" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="detailsInput">O que você lembra ou tem anotado</label>
+              <textarea id="detailsInput" rows="4" required placeholder="Mesmo um apelido, nome incompleto ou cidade já ajuda muito."></textarea>
+            </div>
+
+            <label class="toggle-row">
+              <span>Tenho foto antiga ou certidão para mandar junto</span>
+              <input type="checkbox" id="hasDocCheckbox" class="ios-switch" />
+            </label>
           </div>
 
-          <div class="form-group">
-            <label for="categorySelect">Onde isso entra na árvore?</label>
-            <select id="categorySelect">
-              <option value="Pra cima (pais ou avós)">Pra cima: pais, avós ou antepassados</option>
-              <option value="Pros lados (irmãos, cônjuge ou parentes)">Pros lados: irmãos, cônjuge ou tios</option>
-              <option value="Pra baixo (filhos ou descendentes)">Pra baixo: filhos ou netos</option>
-              <option value="Datas, cidades ou correção">Datas, cidades ou correção de nome</option>
-              <option value="História, foto ou certidão">História, apelido, foto antiga ou certidão</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="detailsInput">Escreva o que você sabe ou lembra</label>
-            <textarea id="detailsInput" rows="4" required placeholder="Pode contar do seu jeito. Mesmo um nome incompleto, apelido ou cidade já ajuda muito!"></textarea>
-          </div>
-
-          <label class="checkbox-line">
-            <input type="checkbox" id="hasDocCheckbox" />
-            <span>Tenho foto antiga ou certidão para mandar junto pelo WhatsApp</span>
-          </label>
-
-          <div class="preview-box">
-            <div class="preview-header">
+          <div class="preview-card">
+            <div class="preview-head">
               <span>Prévia da mensagem</span>
-              <span class="saved-badge" id="draftSavedBadge" hidden>Nome salvo</span>
+              <span class="saved-tag" id="draftSavedBadge" hidden>Nome salvo</span>
             </div>
             <pre id="messagePreview" class="preview-text"></pre>
           </div>
 
           <p class="form-error" id="formError" role="alert" hidden></p>
 
-          <div class="modal-actions">
-            <button type="button" class="btn btn-whatsapp" id="sendWhatsappBtn">Enviar pelo WhatsApp</button>
-            <button type="button" class="btn btn-primary" id="openFormBtn" hidden>Enviar pelo Formulário</button>
-            <button type="button" class="btn btn-secondary" id="copyMessageBtn">Copiar texto pronto</button>
+          <div class="sheet-actions">
+            <button type="button" class="btn-whatsapp" id="sendWhatsappBtn">Enviar pelo WhatsApp</button>
+            <button type="button" class="btn-prominent btn-full" id="openFormBtn" hidden>Enviar pelo formulário</button>
+            <button type="button" class="btn-secondary" id="copyMessageBtn">Copiar texto</button>
           </div>
           <p class="action-feedback" id="actionFeedback" role="status" aria-live="polite"></p>
         </form>

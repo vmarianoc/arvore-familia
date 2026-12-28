@@ -1,14 +1,13 @@
 (function () {
   const CONFIG = window.FAMILY_TREE_CONFIG;
   const DATA = window.FAMILY_TREE_DATA;
-  const DRAFT_KEY = "arvore_familia_rascunho_v2";
+  const DRAFT_KEY = "arvore_familia_rascunho_v3";
 
   const params = new URLSearchParams(window.location.search);
   const ramoParam = params.get("ramo");
   const pessoaParam = params.get("pessoa");
   const isAdmin = params.get("admin") === "1";
 
-  // Descobre qual família está ativa (nunca mistura perguntas de outra família)
   const activeFamily =
     (ramoParam && DATA.families[ramoParam]) || DATA.families.vitor;
 
@@ -44,14 +43,14 @@
   const missionsGrid = document.getElementById("missionsGrid");
   const lastUpdatedNote = document.getElementById("lastUpdatedNote");
 
-  // Detail modal
+  // Detail sheet
   const detailModal = document.getElementById("detailModal");
   const detailRelation = document.getElementById("detailRelation");
   const detailName = document.getElementById("detailName");
   const detailBody = document.getElementById("detailBody");
   const closeDetailBtn = document.getElementById("closeDetailBtn");
 
-  // Contribute modal
+  // Contribute sheet
   const modalBackdrop = document.getElementById("contributeModal");
   const modalTitle = document.getElementById("modalTitle");
   const modalBranchLabel = document.getElementById("modalBranchLabel");
@@ -73,10 +72,17 @@
   const openFormBtn = document.getElementById("openFormBtn");
   const copyMessageBtn = document.getElementById("copyMessageBtn");
 
-  const STATUS_META = {
-    confirmed: { label: "Confirmado", cls: "badge-confirmed" },
-    clue: { label: "Pista", cls: "badge-clue" },
-    missing: { label: "Falta dado", cls: "badge-missing" }
+  const CHEVRON_RIGHT =
+    '<svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHEVRON_UP =
+    '<svg class="icon" style="width:13px;height:13px" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 12.5L10 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CHEVRON_DOWN =
+    '<svg class="icon" style="width:13px;height:13px" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5.5 7.5L10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const STATUS_LABEL = {
+    confirmed: "Confirmado",
+    clue: "Pista a confirmar",
+    missing: "Falta informação"
   };
 
   function escapeHtml(str) {
@@ -91,10 +97,10 @@
   function renderHeader() {
     if (pessoaParam && DATA.people[pessoaParam]) {
       const p = DATA.people[pessoaParam];
-      heroPlaces.textContent = p.place || "Árvore da Família";
+      heroPlaces.textContent = p.place || "Árvore da família";
       heroTitle.textContent = `Árvore de ${p.name}`;
       heroSubtitle.textContent =
-        "Clique em \"Expandir pais\" para subir gerações, ou complete pais (pra cima) e irmãos/cônjuges (pros lados).";
+        "Toque em expandir para subir gerações, ou toque em qualquer pessoa para adicionar pais, irmãos ou datas.";
       document.title = `Árvore de ${p.name}`;
     } else {
       heroPlaces.textContent = activeFamily.places;
@@ -103,21 +109,21 @@
       document.title = activeFamily.title;
     }
 
-    lastUpdatedNote.textContent = `Última atualização dos dados: ${CONFIG.lastUpdated}.`;
+    lastUpdatedNote.textContent = `Atualizado em ${CONFIG.lastUpdated}`;
 
     if (isAdmin) {
       const baseUrl = window.location.origin + window.location.pathname;
       const items = [
-        { label: "Árvore do Vitor (expansível)", url: baseUrl },
-        { label: "Bahia (Lado Paterno)", url: `${baseUrl}?ramo=bahia-paterno` },
-        { label: "Bahia (Cordeiro & Martins)", url: `${baseUrl}?ramo=bahia-cordeiro` },
-        { label: "Minas Gerais & Açores", url: `${baseUrl}?ramo=minas-acores` },
-        { label: "Bahia (Lyrio & Cardoso)", url: `${baseUrl}?ramo=bahia-lyrio` }
+        { label: "Vitor (raiz)", url: baseUrl },
+        { label: "Bahia Paterno", url: `${baseUrl}?ramo=bahia-paterno` },
+        { label: "Cordeiro & Martins", url: `${baseUrl}?ramo=bahia-cordeiro` },
+        { label: "Minas & Açores", url: `${baseUrl}?ramo=minas-acores` },
+        { label: "Lyrio & Cardoso", url: `${baseUrl}?ramo=bahia-lyrio` }
       ];
       adminLinks.innerHTML = items
         .map(
           (item) => `
-        <div class="admin-link-card">
+        <div class="admin-link-chip">
           <a href="${escapeHtml(item.url)}">${escapeHtml(item.label)}</a>
           <button type="button" class="copy-mini-btn" data-copy-url="${escapeHtml(item.url)}">Copiar</button>
         </div>
@@ -148,7 +154,8 @@
     const validParents = (person.parents || []).filter((pid) => Boolean(DATA.people[pid]));
     const hasParents = validParents.length > 0;
     const isExpanded = state.expanded.has(personId);
-    const statusInfo = STATUS_META[person.status] || STATUS_META.confirmed;
+    const statusCls = `dot-${person.status || "confirmed"}`;
+    const statusTitle = STATUS_LABEL[person.status] || STATUS_LABEL.confirmed;
 
     let parentsHtml = "";
     if (hasParents && isExpanded) {
@@ -166,85 +173,92 @@
     if (hasParents) {
       const hiddenCount = countHiddenAncestors(personId);
       topControlHtml = isExpanded
-        ? `<button type="button" class="expand-btn is-expanded" data-toggle-expand="${escapeHtml(personId)}">▼ Recolher pais</button>`
-        : `<button type="button" class="expand-btn" data-toggle-expand="${escapeHtml(personId)}">▲ Expandir pais (+${hiddenCount})</button>`;
+        ? `<button type="button" class="expand-pill is-expanded" data-toggle-expand="${escapeHtml(personId)}">${CHEVRON_DOWN}<span>Recolher</span></button>`
+        : `<button type="button" class="expand-pill" data-toggle-expand="${escapeHtml(personId)}">${CHEVRON_UP}<span>Expandir (+${hiddenCount})</span></button>`;
     } else {
       topControlHtml = `
         <button
           type="button"
-          class="add-up-btn"
+          class="add-up-pill"
           data-contribute-subject="Pais de ${escapeHtml(person.name)}"
           data-contribute-category="Pra cima (pais ou avós)"
-          data-contribute-hint="Sabe o nome do pai, da mãe ou dos avós de ${escapeHtml(person.name)}? Escreva o que lembrar."
+          data-contribute-hint="Sabe o nome do pai, da mãe ou dos avós de ${escapeHtml(person.name)}?"
         >
-          ↑ + Adicionar pais
+          + Adicionar pais
         </button>
       `;
     }
 
-    const siblingsHtml =
-      person.siblings && person.siblings.length > 0
-        ? `<div class="card-siblings">
-            ${person.siblings
-              .map(
-                (s) =>
-                  `<span class="sibling-chip" title="${escapeHtml(s.note || "")}">↔ ${escapeHtml(s.name)}</span>`
-              )
-              .join("")}
-          </div>`
-        : "";
-
     const metaParts = [];
-    if (person.dates) metaParts.push(`<span>📅 ${escapeHtml(person.dates)}</span>`);
-    if (person.place) metaParts.push(`<span>📍 ${escapeHtml(person.place)}</span>`);
+    if (person.dates) metaParts.push(`<span>${escapeHtml(person.dates)}</span>`);
+    if (person.place) metaParts.push(`<span>${escapeHtml(person.place)}</span>`);
+
+    const siblingsText =
+      person.siblings && person.siblings.length > 0
+        ? `<div class="card-siblings">Irmãos: ${person.siblings
+            .map((s) => escapeHtml(s.name))
+            .join(", ")}</div>`
+        : "";
 
     return `
       <div class="tree-branch">
         ${parentsHtml}
         <div class="node-unit">
           ${topControlHtml}
-          <div class="node-row">
-            <article class="tree-card status-${escapeHtml(person.status)} ${isRoot ? "is-root" : ""}" data-person-card="${escapeHtml(personId)}">
-              <div class="card-head">
-                <h3 class="card-name" data-open-detail="${escapeHtml(personId)}">${escapeHtml(person.name)}</h3>
-                <span class="badge ${statusInfo.cls}">${statusInfo.label}</span>
-              </div>
-              <p class="card-rel">${escapeHtml(person.relation)}</p>
-              ${metaParts.length ? `<div class="card-meta">${metaParts.join("")}</div>` : ""}
-              ${
-                person.missing
-                  ? `<div class="card-missing-tag"><strong>Falta:</strong> ${escapeHtml(person.missing)}</div>`
-                  : ""
-              }
-              ${siblingsHtml}
-              <div class="card-actions">
-                <button
-                  type="button"
-                  class="mini-btn mini-btn-side"
-                  data-contribute-subject="Irmão ou cônjuge de ${escapeHtml(person.name)}"
-                  data-contribute-category="Pros lados (irmãos, cônjuge ou parentes)"
-                  data-contribute-hint="Informe nomes de irmãos, irmãs, cônjuge ou tios ligados a ${escapeHtml(person.name)}."
-                >
-                  ↔ + Irmão/Lado
-                </button>
-                <button
-                  type="button"
-                  class="mini-btn"
-                  data-open-detail="${escapeHtml(personId)}"
-                >
-                  Detalhes / Editar
-                </button>
-              </div>
-            </article>
-          </div>
+          <article
+            class="tree-card ${isRoot ? "is-root" : ""}"
+            data-person-card="${escapeHtml(personId)}"
+            data-open-detail="${escapeHtml(personId)}"
+            tabindex="0"
+            role="button"
+            aria-label="Ver detalhes de ${escapeHtml(person.name)}"
+          >
+            <div class="card-top">
+              <h3 class="card-name">${escapeHtml(person.name)}</h3>
+              <i class="dot ${statusCls}" title="${escapeHtml(statusTitle)}" aria-label="${escapeHtml(statusTitle)}"></i>
+            </div>
+            <p class="card-rel">${escapeHtml(person.relation)}</p>
+            ${metaParts.length ? `<div class="card-meta">${metaParts.join("")}</div>` : ""}
+            ${siblingsText}
+            <div class="card-footer">
+              <button
+                type="button"
+                class="card-link-btn"
+                data-contribute-subject="Irmão ou cônjuge de ${escapeHtml(person.name)}"
+                data-contribute-category="Pros lados (irmãos, cônjuge ou parentes)"
+                data-contribute-hint="Informe nomes de irmãos, irmãs, cônjuge ou tios ligados a ${escapeHtml(person.name)}."
+              >
+                + Irmão / lado
+              </button>
+              <span class="card-link-btn card-link-muted">Detalhes</span>
+            </div>
+          </article>
         </div>
       </div>
     `;
   }
 
-  function renderTree() {
+  function renderTree(focusPersonId) {
     treeCanvas.innerHTML = renderTreeNode(rootPersonId, true);
     applyZoom();
+    if (focusPersonId) {
+      requestAnimationFrame(() => {
+        const el = treeCanvas.querySelector(`[data-person-card="${focusPersonId}"]`);
+        if (el) {
+          const vpRect = treeViewport.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+          const targetLeft =
+            treeViewport.scrollLeft + (elRect.left - vpRect.left) - (vpRect.width - elRect.width) / 2;
+          const targetTop =
+            treeViewport.scrollTop + (elRect.top - vpRect.top) - vpRect.height * 0.48;
+          treeViewport.scrollTo({
+            left: Math.max(0, targetLeft),
+            top: Math.max(0, targetTop),
+            behavior: "smooth"
+          });
+        }
+      });
+    }
   }
 
   function applyZoom() {
@@ -254,15 +268,16 @@
 
   function centerTree() {
     requestAnimationFrame(() => {
-      const rootCard = treeCanvas.querySelector(".tree-card.is-root");
-      if (rootCard) {
-        rootCard.scrollIntoView({ behavior: "smooth", block: "end", inline: "center" });
-      }
+      const maxLeft = Math.max(0, (treeViewport.scrollWidth - treeViewport.clientWidth) / 2);
+      treeViewport.scrollTo({
+        left: maxLeft,
+        top: treeViewport.scrollHeight,
+        behavior: "auto"
+      });
     });
   }
 
   function renderMissions() {
-    // Só exibe perguntas se a família ativa tiver perguntas próprias (isolamento estrito!)
     const missions = activeFamily.showMissionsOnRoot ? activeFamily.missions || [] : [];
     if (missions.length === 0) {
       missionsSection.hidden = true;
@@ -273,82 +288,99 @@
     missionsGrid.innerHTML = missions
       .map(
         (m) => `
-      <article class="mission-card">
-        <span class="mission-tag">${escapeHtml(m.direction || "Ajuda")}</span>
-        <h3>${escapeHtml(m.title)}</h3>
-        <p>${escapeHtml(m.description)}</p>
-        <button
-          type="button"
-          class="btn btn-card btn-card-accent"
-          data-contribute-subject="${escapeHtml(m.subject)}"
-          data-contribute-category="Datas, cidades ou correção"
-          data-contribute-hint="${escapeHtml(m.hint)}"
-        >
-          Tenho uma pista sobre isso
-        </button>
-      </article>
+      <button
+        type="button"
+        class="mission-row"
+        data-contribute-subject="${escapeHtml(m.subject)}"
+        data-contribute-category="Datas, cidades ou correção"
+        data-contribute-hint="${escapeHtml(m.hint)}"
+      >
+        <div class="mission-copy">
+          <span class="mission-kicker">${escapeHtml(m.direction || "Ajuda")}</span>
+          <h3 class="mission-title">${escapeHtml(m.title)}</h3>
+          <p class="mission-desc">${escapeHtml(m.description)}</p>
+        </div>
+        ${CHEVRON_RIGHT}
+      </button>
     `
       )
       .join("");
   }
 
-  // Detail Modal
+  // Detail Sheet
   function openDetailModal(personId) {
     const p = DATA.people[personId];
     if (!p) return;
 
-    detailRelation.textContent = p.relation || "Pessoa na árvore";
     detailName.textContent = p.name;
+    detailRelation.textContent = p.relation || "Pessoa na árvore";
 
-    const facts = [];
-    if (p.dates) facts.push(`<li><strong>Datas:</strong> ${escapeHtml(p.dates)}</li>`);
-    if (p.place) facts.push(`<li><strong>Locais:</strong> ${escapeHtml(p.place)}</li>`);
-    (p.facts || []).forEach((f) => {
-      facts.push(`<li><strong>${escapeHtml(f.label)}:</strong> ${escapeHtml(f.value)}</li>`);
-    });
+    const rows = [];
+    if (p.dates) rows.push({ label: "Datas", value: p.dates });
+    if (p.place) rows.push({ label: "Locais", value: p.place });
+    (p.facts || []).forEach((f) => rows.push({ label: f.label, value: f.value }));
     if (p.siblings && p.siblings.length) {
-      facts.push(
-        `<li><strong>Irmãos / Pistas laterais:</strong> ${p.siblings
-          .map((s) => `${escapeHtml(s.name)}${s.note ? ` (${escapeHtml(s.note)})` : ""}`)
-          .join(", ")}</li>`
-      );
+      rows.push({
+        label: "Irmãos ou pistas laterais",
+        value: p.siblings
+          .map((s) => `${s.name}${s.note ? ` (${s.note})` : ""}`)
+          .join(", ")
+      });
     }
 
     detailBody.innerHTML = `
-      ${facts.length ? `<ul class="detail-list">${facts.join("")}</ul>` : ""}
-      ${p.note ? `<div class="detail-box detail-box-note">${escapeHtml(p.note)}</div>` : ""}
       ${
-        p.missing
-          ? `<div class="detail-box detail-box-missing"><strong>O que falta descobrir:</strong> ${escapeHtml(p.missing)}</div>`
+        rows.length
+          ? `<div class="detail-group">
+              ${rows
+                .map(
+                  (r) => `
+                <div class="detail-item">
+                  <span class="detail-item-label">${escapeHtml(r.label)}</span>
+                  <span class="detail-item-value">${escapeHtml(r.value)}</span>
+                </div>
+              `
+                )
+                .join("")}
+            </div>`
           : ""
       }
-      <div class="detail-actions">
+      ${
+        p.missing
+          ? `<div class="detail-callout detail-callout-missing"><strong>O que falta descobrir:</strong> ${escapeHtml(p.missing)}</div>`
+          : ""
+      }
+      ${p.note ? `<div class="detail-callout detail-callout-note">${escapeHtml(p.note)}</div>` : ""}
+      <div class="detail-group">
         <button
           type="button"
-          class="btn btn-card"
+          class="action-row"
           data-contribute-subject="Pais ou avós de ${escapeHtml(p.name)}"
           data-contribute-category="Pra cima (pais ou avós)"
           data-contribute-hint="Quem eram os pais ou avós de ${escapeHtml(p.name)}?"
         >
-          ↑ Adicionar pais
+          <span>Adicionar pais ou avós (pra cima)</span>
+          ${CHEVRON_RIGHT}
         </button>
         <button
           type="button"
-          class="btn btn-card"
+          class="action-row"
           data-contribute-subject="Irmãos ou cônjuge de ${escapeHtml(p.name)}"
           data-contribute-category="Pros lados (irmãos, cônjuge ou parentes)"
           data-contribute-hint="Quem eram os irmãos, irmãs ou cônjuge de ${escapeHtml(p.name)}?"
         >
-          ↔ Adicionar irmãos
+          <span>Adicionar irmão ou cônjuge (pros lados)</span>
+          ${CHEVRON_RIGHT}
         </button>
         <button
           type="button"
-          class="btn btn-card btn-card-accent"
+          class="action-row"
           data-contribute-subject="${escapeHtml(p.name)}"
           data-contribute-category="Datas, cidades ou correção"
           data-contribute-hint="${escapeHtml(p.missing || `Envie datas, cidades, fotos ou histórias sobre ${p.name}.`)}"
         >
-          ✎ Completar dados
+          <span>Completar dados, foto ou história</span>
+          ${CHEVRON_RIGHT}
         </button>
       </div>
     `;
@@ -362,7 +394,7 @@
     if (modalBackdrop.hidden) document.body.style.overflow = "";
   }
 
-  // Contribute Modal
+  // Contribute Sheet
   function buildMessage() {
     const subject = subjectInput.value.trim() || "(não informado)";
     const sender = senderNameInput.value.trim() || "(seu nome)";
@@ -372,7 +404,7 @@
     const hasDoc = hasDocCheckbox.checked;
 
     const lines = [
-      "🌳 *Contribuição para a Árvore da Família*",
+      "*Contribuição para a Árvore da Família*",
       `• *Sobre:* ${subject}`,
       `• *Onde entra:* ${category}`,
       `• *Enviado por:* ${sender}${rel ? ` (${rel})` : ""}`,
@@ -419,7 +451,7 @@
   } = {}) {
     closeDetailModal();
     modalBranchLabel.textContent = activeFamily.title;
-    modalTitle.textContent = subject ? subject : "Enviar pessoa ou história";
+    modalTitle.textContent = subject ? subject : "Enviar pista";
     subjectInput.value = subject;
     detailsInput.value = "";
     hasDocCheckbox.checked = false;
@@ -460,13 +492,13 @@
       return false;
     }
     if (!senderNameInput.value.trim()) {
-      formError.textContent = "Coloque seu nome para sabermos quem mandou.";
+      formError.textContent = "Informe seu nome para sabermos quem enviou.";
       formError.hidden = false;
       senderNameInput.focus();
       return false;
     }
     if (!detailsInput.value.trim()) {
-      formError.textContent = "Escreva o que você sabe ou lembra antes de enviar.";
+      formError.textContent = "Escreva o que você lembra antes de enviar.";
       formError.hidden = false;
       detailsInput.focus();
       return false;
@@ -475,8 +507,9 @@
     return true;
   }
 
-  // Drag-to-pan on tree viewport
+  // Drag-to-pan on desktop
   let isDragging = false;
+  let moved = false;
   let startX = 0;
   let startY = 0;
   let scrollLeftStart = 0;
@@ -485,6 +518,7 @@
   treeViewport.addEventListener("mousedown", (e) => {
     if (e.target.closest("button, a, input")) return;
     isDragging = true;
+    moved = false;
     treeViewport.classList.add("is-dragging");
     startX = e.pageX - treeViewport.offsetLeft;
     startY = e.pageY - treeViewport.offsetTop;
@@ -499,35 +533,26 @@
 
   treeViewport.addEventListener("mousemove", (e) => {
     if (!isDragging) return;
-    e.preventDefault();
-    const x = e.pageX - treeViewport.offsetLeft;
-    const y = e.pageY - treeViewport.offsetTop;
-    treeViewport.scrollLeft = scrollLeftStart - (x - startX);
-    treeViewport.scrollTop = scrollTopStart - (y - startY);
+    const dx = e.pageX - treeViewport.offsetLeft - startX;
+    const dy = e.pageY - treeViewport.offsetTop - startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    if (moved) {
+      e.preventDefault();
+      treeViewport.scrollLeft = scrollLeftStart - dx;
+      treeViewport.scrollTop = scrollTopStart - dy;
+    }
   });
 
-  // Global click delegation
+  // Delegated interactions
   document.addEventListener("click", async (ev) => {
-    const toggleBtn = ev.target.closest("[data-toggle-expand]");
-    if (toggleBtn) {
-      const id = toggleBtn.getAttribute("data-toggle-expand");
-      if (state.expanded.has(id)) {
-        state.expanded.delete(id);
-      } else {
-        state.expanded.add(id);
-      }
-      renderTree();
-      return;
-    }
-
-    const detailBtn = ev.target.closest("[data-open-detail]");
-    if (detailBtn) {
-      openDetailModal(detailBtn.getAttribute("data-open-detail"));
+    if (moved) {
+      moved = false;
       return;
     }
 
     const contribBtn = ev.target.closest("[data-contribute-subject]");
     if (contribBtn) {
+      ev.stopPropagation();
       openContributeModal({
         subject: contribBtn.getAttribute("data-contribute-subject") || "",
         category: contribBtn.getAttribute("data-contribute-category") || "Datas, cidades ou correção",
@@ -536,20 +561,50 @@
       return;
     }
 
+    const toggleBtn = ev.target.closest("[data-toggle-expand]");
+    if (toggleBtn) {
+      const id = toggleBtn.getAttribute("data-toggle-expand");
+      if (state.expanded.has(id)) {
+        state.expanded.delete(id);
+      } else {
+        state.expanded.add(id);
+      }
+      renderTree(id);
+      return;
+    }
+
+    const detailTarget = ev.target.closest("[data-open-detail]");
+    if (detailTarget) {
+      openDetailModal(detailTarget.getAttribute("data-open-detail"));
+      return;
+    }
+
     const copyUrlBtn = ev.target.closest("[data-copy-url]");
     if (copyUrlBtn) {
       const url = copyUrlBtn.getAttribute("data-copy-url");
       try {
         await navigator.clipboard.writeText(url);
-        copyUrlBtn.textContent = "Copiado!";
+        copyUrlBtn.textContent = "Copiado";
         setTimeout(() => (copyUrlBtn.textContent = "Copiar"), 1500);
       } catch (_) {}
     }
   });
 
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      if (!modalBackdrop.hidden) closeContributeModal();
+      else if (!detailModal.hidden) closeDetailModal();
+      return;
+    }
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches("[data-open-detail]")) {
+      ev.preventDefault();
+      openDetailModal(ev.target.getAttribute("data-open-detail"));
+    }
+  });
+
   // Toolbar controls
   zoomOutBtn.addEventListener("click", () => {
-    state.zoom = Math.max(0.6, +(state.zoom - 0.1).toFixed(2));
+    state.zoom = Math.max(0.65, +(state.zoom - 0.1).toFixed(2));
     applyZoom();
   });
 
@@ -575,7 +630,7 @@
     openContributeModal({
       subject: "",
       category: "Pros lados (irmãos, cônjuge ou parentes)",
-      hint: "Conte quem é a pessoa (irmão, tio, primo, cônjuge ou antepassado) e como ela se liga à família."
+      hint: "Conte quem é a pessoa (irmão, tio, cônjuge ou antepassado) e como ela se liga à família."
     });
   });
 
@@ -587,13 +642,6 @@
   closeModalBtn.addEventListener("click", closeContributeModal);
   modalBackdrop.addEventListener("click", (ev) => {
     if (ev.target === modalBackdrop) closeContributeModal();
-  });
-
-  document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") {
-      if (!modalBackdrop.hidden) closeContributeModal();
-      else if (!detailModal.hidden) closeDetailModal();
-    }
   });
 
   [subjectInput, senderNameInput, senderRelInput, categorySelect, detailsInput, hasDocCheckbox].forEach(
@@ -614,7 +662,7 @@
     window.open(url, "_blank", "noopener,noreferrer");
     actionFeedback.textContent = phone
       ? `Abrindo WhatsApp para ${CONFIG.coordinatorName}...`
-      : `Abrindo WhatsApp! Escolha o contato de ${CONFIG.coordinatorName} para enviar.`;
+      : `Abrindo WhatsApp. Escolha ${CONFIG.coordinatorName} para enviar.`;
   });
 
   openFormBtn.addEventListener("click", () => {
@@ -628,7 +676,7 @@
     const msg = buildMessage();
     try {
       await navigator.clipboard.writeText(msg);
-      actionFeedback.textContent = "Texto copiado! Agora é só colar no WhatsApp.";
+      actionFeedback.textContent = "Texto copiado. Cole no WhatsApp para enviar.";
     } catch (_) {
       const ta = document.createElement("textarea");
       ta.value = msg;
@@ -636,7 +684,7 @@
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      actionFeedback.textContent = "Texto copiado! Agora é só colar no WhatsApp.";
+      actionFeedback.textContent = "Texto copiado. Cole no WhatsApp para enviar.";
     }
   });
 
