@@ -3,109 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nossa Árvore da Família — Pesquisa Genealógica Colaborativa</title>
-  <meta name="description" content="Consulte o que já descobrimos sobre as raízes da família na Bahia, em Minas Gerais e nos Açores, e envie pistas, datas e histórias para completar a árvore." />
+  <title>Nossa Árvore da Família</title>
+  <meta name="description" content="Explore o desenho interativo da árvore da família, expanda gerações ao clicar e ajude a completar pais, irmãos, datas e histórias." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Nossa Árvore da Família" />
-  <meta property="og:description" content="Veja nossa história mapeada por ramo e ajude a completar nomes, datas e lembranças que faltam." />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:description" content="Clique nos cartões da árvore para expandir gerações e ajude a completar nossa história." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="hero">
     <div class="container hero-inner">
-      <p class="eyebrow">Memória &amp; Raízes da Família</p>
-      <h1>Nossa Árvore da Família</h1>
-      <p class="hero-subtitle">
-        Aqui está o que já descobrimos sobre nossos antepassados na Bahia, em Minas Gerais, no Rio de Janeiro e nos Açores.
-        Qualquer lembrança, apelido, foto de certidão ou nome de irmão ajuda a fechar os elos que ainda faltam.
-      </p>
-
-      <div class="stats-grid" id="statsGrid" aria-label="Resumo da pesquisa">
-        <!-- Preenchido via app.js -->
+      <div class="hero-top">
+        <div>
+          <p class="eyebrow" id="heroPlaces">Memória &amp; Raízes da Família</p>
+          <h1 id="heroTitle">Nossa Árvore da Família</h1>
+          <p class="hero-subtitle" id="heroSubtitle">
+            Clique nos cartões para ir expandindo os pais e antepassados. Você pode completar datas, irmãos, cônjuges ou histórias em qualquer ponto.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="openGeneralBtn">+ Enviar pessoa ou história</button>
+        </div>
       </div>
 
-      <div class="hero-actions">
-        <a href="#missoes" class="btn btn-primary">Ver onde ajudar agora</a>
-        <button type="button" class="btn btn-secondary" id="openGeneralBtn">+ Enviar outra pessoa ou história</button>
+      <!-- Painel secreto de links (visível apenas com ?admin=1) -->
+      <div class="admin-panel" id="adminPanel" hidden>
+        <div class="admin-head">
+          <strong>Links prontos para enviar por família</strong>
+          <span>Cada link mostra só a árvore e as perguntas daquela família.</span>
+        </div>
+        <div class="admin-links" id="adminLinks"></div>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
-    <!-- Missões em aberto -->
-    <section class="section" id="missoes" aria-labelledby="missoesTitle">
-      <div class="section-header">
+  <main class="main-content">
+    <!-- Desenho interativo da árvore (destaque principal) -->
+    <section class="tree-section" aria-labelledby="arvoreTitle">
+      <div class="container tree-header-bar">
         <div>
-          <p class="section-kicker">Prioridades da pesquisa</p>
-          <h2 id="missoesTitle">Onde você pode ajudar agora</h2>
+          <h2 id="arvoreTitle">Desenho da árvore</h2>
+          <p class="tree-tip">
+            Toque em <strong>▲ Expandir pais</strong> para subir gerações, ou use <strong>+ Pra cima</strong> e <strong>+ Pros lados</strong> para completar.
+          </p>
         </div>
-        <p class="section-desc">Toque em qualquer pergunta abaixo para enviar o que você lembra ou tem guardado.</p>
+        <div class="tree-toolbar" role="toolbar" aria-label="Controles da árvore">
+          <div class="legend">
+            <span class="badge badge-confirmed">Confirmado</span>
+            <span class="badge badge-clue">Pista</span>
+            <span class="badge badge-missing">Falta dado</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="tool-btn" id="zoomOutBtn" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+            <span class="zoom-label" id="zoomLabel">100%</span>
+            <button type="button" class="tool-btn" id="zoomInBtn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+            <button type="button" class="tool-btn" id="centerTreeBtn" title="Centralizar na raiz">Centralizar</button>
+            <button type="button" class="tool-btn" id="resetTreeBtn" title="Recolher para visão inicial">Recolher</button>
+          </div>
+        </div>
       </div>
-      <div class="missions-grid" id="missionsGrid">
-        <!-- Preenchido via app.js -->
+
+      <div class="tree-viewport" id="treeViewport">
+        <div class="tree-canvas" id="treeCanvas">
+          <!-- Árvore desenhada via app.js -->
+        </div>
       </div>
     </section>
 
-    <!-- Explorador da árvore -->
-    <section class="section" id="arvore" aria-labelledby="arvoreTitle">
+    <!-- Perguntas abertas APENAS desta família (oculto na raiz sem ?ramo=) -->
+    <section class="container section" id="missionsSection" aria-labelledby="missoesTitle" hidden>
       <div class="section-header">
         <div>
-          <p class="section-kicker">Mapa dos antepassados</p>
-          <h2 id="arvoreTitle">Explore os ramos da árvore</h2>
+          <p class="section-kicker">Ajude a fechar estas lacunas</p>
+          <h2 id="missoesTitle">Perguntas abertas desta família</h2>
         </div>
-        <div class="legend" aria-label="Legenda dos selos">
-          <span class="badge badge-confirmed">Confirmado</span>
-          <span class="badge badge-clue">Pista a confirmar</span>
-          <span class="badge badge-missing">Falta informação</span>
-        </div>
+        <p class="section-desc">Toque em uma pergunta para enviar o que você lembra pelo WhatsApp.</p>
       </div>
-
-      <div class="controls-bar">
-        <div class="branch-tabs" id="branchTabs" role="tablist" aria-label="Filtrar por ramo da família">
-          <!-- Preenchido via app.js -->
-        </div>
-
-        <div class="filter-row">
-          <label class="search-box">
-            <span class="sr-only">Buscar por nome, cidade ou sobrenome</span>
-            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="M20 20l-3.5-3.5"></path>
-            </svg>
-            <input type="search" id="searchInput" placeholder="Buscar por nome, cidade ou apelido (ex.: Candeal, Miraí, Fortunata)..." />
-          </label>
-
-          <label class="toggle-missing">
-            <input type="checkbox" id="onlyMissingToggle" />
-            <span>Mostrar só onde falta informação</span>
-          </label>
-        </div>
-      </div>
-
-      <div id="treeContainer" class="tree-container" aria-live="polite">
-        <!-- Preenchido via app.js -->
-      </div>
+      <div class="missions-grid" id="missionsGrid"></div>
     </section>
 
     <!-- Como funciona -->
-    <section class="section info-strip" aria-labelledby="comoFuncionaTitle">
-      <h2 id="comoFuncionaTitle">Como suas informações entram na árvore</h2>
-      <div class="steps-grid">
-        <div class="step-card">
-          <span class="step-num">1</span>
-          <h3>Você escolhe a pessoa ou o tema</h3>
-          <p>Toque em "Completar dados" no cartão de qualquer antepassado, ou clique em enviar uma história nova.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">2</span>
-          <h3>Envia pelo WhatsApp em 1 minuto</h3>
-          <p>O site monta a mensagem organizada para você. Não precisa criar conta nem ter certeza absoluta de tudo.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">3</span>
-          <h3>Revisamos e atualizamos a árvore</h3>
-          <p>Cada pista é conferida com os documentos para não misturar nomes parecidos, e depois entra no mapa oficial.</p>
+    <section class="container section">
+      <div class="info-strip">
+        <h2>Como completar a árvore</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Explore clicando</h3>
+            <p>A árvore começa simples. Clique em <strong>▲ Expandir pais</strong> para abrir os antepassados que já encontramos.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Complete pra cima ou pros lados</h3>
+            <p>Em qualquer pessoa você pode informar pais/avós (pra cima), irmãos/cônjuges (pros lados), datas ou fotos.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Envio rápido pelo WhatsApp</h3>
+            <p>O site monta a mensagem pronta sem precisar criar conta. Revisamos tudo antes de atualizar o mapa oficial.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -114,12 +110,25 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>
-        <strong>Privacidade:</strong> por segurança, pessoas vivas aparecem apenas com o primeiro nome, sem datas ou dados pessoais.
-        Todas as contribuições passam por revisão antes de serem publicadas.
+        <strong>Privacidade:</strong> pessoas vivas aparecem apenas com o primeiro nome, sem datas ou dados pessoais.
       </p>
       <p class="footer-note" id="lastUpdatedNote"></p>
     </div>
   </footer>
+
+  <!-- Modal de Detalhes da Pessoa -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" id="detailRelation">Pessoa na árvore</p>
+          <h2 id="detailName">Nome</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeDetailBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
 
   <!-- Modal de Contribuição -->
   <div class="modal-backdrop" id="contributeModal" hidden>
@@ -138,7 +147,7 @@
         <form id="contributeForm" novalidate>
           <div class="form-group">
             <label for="subjectInput">Sobre quem é a informação?</label>
-            <input type="text" id="subjectInput" required placeholder="Ex.: José dos Santos Cordeiro, ou um irmão da Delfina" />
+            <input type="text" id="subjectInput" required placeholder="Ex.: Irmão da Delfina, ou pais do José Carneiro" />
           </div>
 
           <div class="form-row">
@@ -153,30 +162,30 @@
           </div>
 
           <div class="form-group">
-            <label for="categorySelect">O que você tem para compartilhar?</label>
+            <label for="categorySelect">Onde isso entra na árvore?</label>
             <select id="categorySelect">
-              <option value="Datas ou cidades">Datas ou cidades (nascimento, casamento, falecimento)</option>
-              <option value="Pais, irmãos ou filhos">Nomes de pais, irmãos ou filhos</option>
-              <option value="Correção de nome ou data">Correção de algum dado na árvore</option>
-              <option value="História ou lembrança">História, apelido ou lembrança da família</option>
-              <option value="Foto ou certidão">Tenho foto antiga, lápide ou certidão</option>
+              <option value="Pra cima (pais ou avós)">Pra cima: pais, avós ou antepassados</option>
+              <option value="Pros lados (irmãos, cônjuge ou parentes)">Pros lados: irmãos, cônjuge ou tios</option>
+              <option value="Pra baixo (filhos ou descendentes)">Pra baixo: filhos ou netos</option>
+              <option value="Datas, cidades ou correção">Datas, cidades ou correção de nome</option>
+              <option value="História, foto ou certidão">História, apelido, foto antiga ou certidão</option>
             </select>
           </div>
 
           <div class="form-group">
             <label for="detailsInput">Escreva o que você sabe ou lembra</label>
-            <textarea id="detailsInput" rows="4" required placeholder="Pode contar do seu jeito. Mesmo um detalhe pequeno (um apelido, uma fazenda, o nome de um irmão) já ajuda muito!"></textarea>
+            <textarea id="detailsInput" rows="4" required placeholder="Pode contar do seu jeito. Mesmo um nome incompleto, apelido ou cidade já ajuda muito!"></textarea>
           </div>
 
           <label class="checkbox-line">
             <input type="checkbox" id="hasDocCheckbox" />
-            <span>Tenho foto antiga ou certidão que posso mandar junto pelo WhatsApp</span>
+            <span>Tenho foto antiga ou certidão para mandar junto pelo WhatsApp</span>
           </label>
 
           <div class="preview-box">
             <div class="preview-header">
-              <span>Prévia da mensagem que será enviada</span>
-              <span class="saved-badge" id="draftSavedBadge" hidden>Rascunho salvo</span>
+              <span>Prévia da mensagem</span>
+              <span class="saved-badge" id="draftSavedBadge" hidden>Nome salvo</span>
             </div>
             <pre id="messagePreview" class="preview-text"></pre>
           </div>
@@ -184,15 +193,9 @@
           <p class="form-error" id="formError" role="alert" hidden></p>
 
           <div class="modal-actions">
-            <button type="button" class="btn btn-whatsapp" id="sendWhatsappBtn">
-              Enviar pelo WhatsApp
-            </button>
-            <button type="button" class="btn btn-primary" id="openFormBtn" hidden>
-              Enviar pelo Formulário
-            </button>
-            <button type="button" class="btn btn-secondary" id="copyMessageBtn">
-              Copiar texto pronto
-            </button>
+            <button type="button" class="btn btn-whatsapp" id="sendWhatsappBtn">Enviar pelo WhatsApp</button>
+            <button type="button" class="btn btn-primary" id="openFormBtn" hidden>Enviar pelo Formulário</button>
+            <button type="button" class="btn btn-secondary" id="copyMessageBtn">Copiar texto pronto</button>
           </div>
           <p class="action-feedback" id="actionFeedback" role="status" aria-live="polite"></p>
         </form>

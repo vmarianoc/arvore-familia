@@ -1,425 +1,807 @@
 /**
- * Configuração e dados da árvore genealógica.
- * Para direcionar os envios direto ao seu WhatsApp ou Google Forms,
- * preencha whatsappNumber (ex.: "5571999999999") e/ou googleFormUrl abaixo.
+ * Configuração e dados em formato de árvore genealógica conectada.
+ *
+ * Links prontos para enviar para cada família (sem mostrar perguntas das outras):
+ * - Árvore do Vitor (expansível):       index.html
+ * - Bahia (Lado Paterno):               index.html?ramo=bahia-paterno
+ * - Bahia (Cordeiro & Martins):         index.html?ramo=bahia-cordeiro
+ * - Minas Gerais & Açores:              index.html?ramo=minas-acores
+ * - Bahia (Lyrio & Cardoso):            index.html?ramo=bahia-lyrio
+ * - Painel de links para o Vitor:       index.html?admin=1
  */
 window.FAMILY_TREE_CONFIG = {
   coordinatorName: "Vitor",
-  whatsappNumber: "", // Opcional: só números com DDI+DDD, ex.: "5575999999999". Vazio = escolhe o contato no WhatsApp.
-  googleFormUrl: "",  // Opcional: link de um Google Forms se quiser oferecer envio por formulário também.
-  lastUpdated: "27/12/2026"
+  whatsappNumber: "", // Opcional: só números com DDI+DDD, ex.: "5575999999999"
+  googleFormUrl: "",
+  lastUpdated: "28/12/2026"
 };
 
 window.FAMILY_TREE_DATA = {
-  missions: [
-    {
-      id: "m-carneiro",
-      branchId: "bahia-paterno",
-      branchLabel: "Bahia (Lado Paterno)",
-      title: "Quem eram os pais e irmãos de José Carneiro da Silva?",
-      description: "Sabemos da ligação com Teofilândia (BA), mas ainda não encontramos os pais, os avós nem as datas exatas desse ramo.",
-      subject: "José Carneiro da Silva (Teofilândia, BA)",
-      hint: "Qualquer nome de pai, mãe, irmão, fazenda ou data aproximada ajuda a destravar esse ramo."
+  /**
+   * Cada família/visão define:
+   * - rootId: pessoa ou nó inicial da árvore
+   * - initialExpanded: nós que já começam abertos (o restante expande ao clicar)
+   * - allowOtherBranches: se false, trava estritamente naquela família
+   * - missions: perguntas exibidas APENAS nessa família
+   */
+  families: {
+    "vitor": {
+      id: "vitor",
+      title: "Árvore da Família do Vitor",
+      subtitle: "Clique nos cartões para ir expandindo os pais e antepassados. Você pode completar datas, irmãos, cônjuges ou histórias em qualquer ponto.",
+      places: "Bahia, Minas Gerais, Rio de Janeiro e Açores",
+      rootId: "vitor",
+      initialExpanded: ["vitor"],
+      showMissionsOnRoot: false,
+      missions: []
     },
-    {
-      id: "m-cordeiro-irmaos",
-      branchId: "bahia-cordeiro",
-      branchLabel: "Bahia (Cordeiro & Martins)",
-      title: "José dos Santos Cordeiro e Cecília Cordeiro da Silva eram irmãos?",
-      description: "Na família conta-se que Vivaldo e Izabel eram primos carnais. Precisamos confirmar se José e Cecília eram filhos dos mesmos pais, e se havia um irmão chamado João dos Santos Cordeiro.",
-      subject: "Parentesco entre José dos Santos Cordeiro e Cecília Cordeiro da Silva",
-      hint: "Você lembra os nomes dos irmãos do José ou da Cecília em Candeal? E quem era o pai da Izabel?"
-    },
-    {
-      id: "m-cordeiro-idade",
-      branchId: "bahia-cordeiro",
-      branchLabel: "Bahia (Cordeiro & Martins)",
-      title: "Em que ano nasceu José dos Santos Cordeiro?",
-      description: "Na certidão de casamento de 1923 (Candeal) consta 33 anos (nasc. ~1890), mas em outra anotação aparece 05/09/1900.",
-      subject: "José dos Santos Cordeiro (data de nascimento)",
-      hint: "Alguém tem foto de documento, carteira de trabalho, título ou certidão de óbito dele?"
-    },
-    {
-      id: "m-delfina-joaquina",
-      branchId: "minas-acores",
-      branchLabel: "Minas & Açores",
-      title: "Onde e quando faleceram Joaquina Honória e José Leite?",
-      description: "Para provar 100% a ligação entre Dom Cavati/Inhapim e Miraí, procuramos o falecimento da Joaquina e os nomes dos irmãos da Delfina Leite da Silva.",
-      subject: "Joaquina Honória, José Leite da Silva e irmãos da Delfina",
-      hint: "Você lembra de tios ou tias da Delfina, de alguma parente chamada Fortunata, ou onde Joaquina foi sepultada?"
-    },
-    {
-      id: "m-mariano",
-      branchId: "minas-acores",
-      branchLabel: "Minas & Açores",
-      title: "Mais dados sobre Francisco José Mariano e a família Soares",
-      description: "Sabemos que os pais dele eram Joviano Soares e Jovina Soares e que um dos filhos foi Joércio, mas faltam datas, cidades e outros irmãos.",
-      subject: "Francisco José Mariano (pais Joviano e Jovina Soares)",
-      hint: "Qual cidade ele nasceu, quem eram os irmãos dele e os filhos além do Joércio?"
-    },
-    {
-      id: "m-xavier",
-      branchId: "bahia-lyrio",
-      branchLabel: "Bahia (Lyrio & Cardoso)",
-      title: "Origem de Bibiano Xavier e avós de Joel Cardoso dos Santos",
-      description: "Joel nasceu em 29/05/1945 em Castro Alves (BA). A família comenta que o pessoal de Bibiano Xavier não seria do Brasil, mas achamos uma pista de 1933 em Conceição do Almeida.",
-      subject: "Joel Cardoso dos Santos / Bibiano Xavier e Izabel Cardoso",
-      hint: "Alguém tem a certidão de nascimento ou casamento do Joel (com os nomes dos avós) ou lembra de onde veio o sobrenome Xavier?"
-    }
-  ],
-
-  branches: [
-    {
+    "bahia-paterno": {
       id: "bahia-paterno",
-      name: "Bahia: Carneiro da Silva & Cordeiro (Lado Paterno)",
-      shortName: "Bahia (Paterno)",
+      title: "Árvore da Família — Bahia (Carneiro da Silva & Cordeiro)",
+      subtitle: "Veja a árvore começando por Antonio e clique para expandir para cima. Você pode adicionar irmãos, cônjuges, pais ou datas que lembrar.",
       places: "Teofilândia e Candeal, BA",
-      summary: "Ramo dos avós paternos. Já temos os dados da avó Izabel, mas ainda faltam os pais de José Carneiro da Silva e a confirmação do vínculo Cordeiro em Candeal.",
-      generations: [
+      rootId: "antonio",
+      initialExpanded: ["antonio"],
+      showMissionsOnRoot: true,
+      missions: [
         {
-          label: "Referência da geração atual (apenas primeiro nome)",
-          people: [
-            {
-              id: "p-antonio",
-              name: "Antonio",
-              relation: "Pai de Vitor (filho de José Carneiro e Izabel)",
-              status: "confirmed",
-              facts: [
-                { label: "Origem da família", value: "Candeal e Teofilândia, BA" }
-              ],
-              missing: "",
-              note: "Pessoa viva: exibido apenas o primeiro nome por privacidade."
-            }
-          ]
+          id: "m-carneiro",
+          title: "Quem eram os pais e irmãos de José Carneiro da Silva?",
+          description: "Sabemos da ligação com Teofilândia (BA), mas ainda faltam os nomes dos pais, irmãos e as datas dele.",
+          subject: "José Carneiro da Silva (Teofilândia, BA)",
+          direction: "Pais / Irmãos",
+          hint: "Qualquer nome de pai, mãe, irmão, fazenda ou data aproximada ajuda a destravar esse ramo."
         },
         {
-          label: "Avós paternos",
-          people: [
-            {
-              id: "p-jose-carneiro",
-              name: "José Carneiro da Silva",
-              relation: "Avô paterno",
-              status: "missing",
-              facts: [
-                { label: "Região", value: "Teofilândia, BA" },
-                { label: "Casamento", value: "Com Izabel Cordeiro da Silva" }
-              ],
-              missing: "Faltam datas de nascimento e falecimento, nomes dos pais, avós e irmãos.",
-              note: ""
-            },
-            {
-              id: "p-izabel-cordeiro",
-              name: "Izabel Cordeiro da Silva",
-              relation: "Avó paterna",
-              status: "confirmed",
-              facts: [
-                { label: "Nascimento", value: "08/09/1939, Candeal, BA" },
-                { label: "Falecimento", value: "08/07/2020" },
-                { label: "Mãe", value: "Cecília Cordeiro da Silva" }
-              ],
-              missing: "Falta confirmar o nome do pai da Izabel e os irmãos dela.",
-              note: "História da família: Izabel e Vivaldo eram primos carnais."
-            }
-          ]
-        },
-        {
-          label: "Bisavós paternos",
-          people: [
-            {
-              id: "p-cecilia-cordeiro",
-              name: "Cecília Cordeiro da Silva",
-              relation: "Mãe de Izabel Cordeiro da Silva",
-              status: "clue",
-              facts: [
-                { label: "Região", value: "Candeal, BA" },
-                { label: "Filha conhecida", value: "Izabel Cordeiro da Silva (1939–2020)" }
-              ],
-              missing: "Faltam datas, marido/companheiro, nomes dos pais e confirmar se era irmã de José dos Santos Cordeiro.",
-              note: "Pista: se era irmã de José dos Santos Cordeiro, os pais dela também seriam José Bernardino Cordeiro e Victorina Cordeiro das Mercês."
-            }
-          ]
+          id: "m-izabel-pai",
+          title: "Quem era o pai e os irmãos de Izabel Cordeiro da Silva?",
+          description: "Sabemos que a mãe dela era Cecília Cordeiro da Silva (Candeal, BA) e que ela nasceu em 08/09/1939.",
+          subject: "Izabel Cordeiro da Silva e Cecília Cordeiro da Silva",
+          direction: "Pais / Irmãos",
+          hint: "Você lembra o nome do pai da Izabel, os irmãos dela ou se Cecília era irmã de José dos Santos Cordeiro?"
         }
       ]
     },
-    {
+    "bahia-cordeiro": {
       id: "bahia-cordeiro",
-      name: "Bahia: Cordeiro & Alves Martins",
-      shortName: "Cordeiro & Martins",
+      title: "Árvore da Família — Cordeiro & Alves Martins",
+      subtitle: "Veja a árvore a partir de Vivaldo e clique para ir expandindo os pais e avós em Candeal e Tanquinho. Você pode completar irmãos, datas e histórias.",
       places: "Candeal e Tanquinho, BA",
-      summary: "A certidão de casamento de 1923 abriu uma nova geração em Candeal. Agora buscamos confirmar a idade certa de José e descobrir os irmãos desse casal.",
-      generations: [
+      rootId: "vivaldo",
+      initialExpanded: ["vivaldo"],
+      showMissionsOnRoot: true,
+      missions: [
         {
-          label: "Avós maternos (apenas primeiro nome)",
-          people: [
-            {
-              id: "p-vivaldo",
-              name: "Vivaldo",
-              relation: "Avô materno (filho de José dos Santos Cordeiro e Antonia)",
-              status: "confirmed",
-              facts: [
-                { label: "Conexão", value: "Casado com Zilda (ramo Minas & Açores)" }
-              ],
-              missing: "",
-              note: "Exibido apenas o primeiro nome por privacidade. Na família diz-se que Vivaldo e Izabel eram primos carnais."
-            }
-          ]
+          id: "m-cordeiro-irmaos",
+          title: "José dos Santos Cordeiro e Cecília Cordeiro da Silva eram irmãos?",
+          description: "Na família conta-se que Vivaldo e Izabel eram primos carnais. Buscamos confirmar se José e Cecília eram filhos dos mesmos pais, e se havia um irmão chamado João dos Santos Cordeiro.",
+          subject: "Irmãos de José dos Santos Cordeiro (Candeal, BA)",
+          direction: "Pros lados (irmãos)",
+          hint: "Você lembra os nomes dos irmãos do José ou da Cecília em Candeal?"
         },
         {
-          label: "Bisavós (Candeal & Tanquinho)",
-          people: [
-            {
-              id: "p-jose-santos-cordeiro",
-              name: "José dos Santos Cordeiro",
-              relation: "Pai de Vivaldo",
-              status: "confirmed",
-              facts: [
-                { label: "Casamento civil", value: "24/01/1923, Candeal, BA (livro 05, fl. 184)" },
-                { label: "Profissão", value: "Lavrador, natural e morador de Candeal" },
-                { label: "Pais", value: "José Bernardino Cordeiro e Victorina Cordeiro das Mercês" }
-              ],
-              missing: "Divergência na idade: certidão de 1923 diz ~33 anos (nasc. ~1890), mas outra anotação diz 05/09/1900. Faltam também os nomes dos irmãos.",
-              note: "Pistas de possíveis irmãos: Cecília Cordeiro da Silva e João dos Santos Cordeiro (pai de Aldete de Oliveira Cordeiro, nascida em 19/11/1917 em Candeal)."
-            },
-            {
-              id: "p-antonia-alves-martins",
-              name: "Antonia Alves Martins",
-              relation: "Mãe de Vivaldo",
-              status: "confirmed",
-              facts: [
-                { label: "Batismo", value: "06/07/1901, Tanquinho, BA" },
-                { label: "Casamento civil", value: "24/01/1923, Candeal, BA (com 23 anos)" },
-                { label: "Profissão", value: "Costureira" },
-                { label: "Pais", value: "João José Martins e Martiniana Alves Martins" }
-              ],
-              missing: "Faltam data de falecimento e os nomes dos irmãos dela.",
-              note: ""
-            }
-          ]
-        },
-        {
-          label: "Trisavós (Candeal & Tanquinho)",
-          people: [
-            {
-              id: "p-jose-bernardino",
-              name: "José Bernardino Cordeiro & Victorina Cordeiro das Mercês",
-              relation: "Pais de José dos Santos Cordeiro",
-              status: "confirmed",
-              facts: [
-                { label: "Região", value: "Candeal, BA" },
-                { label: "Fonte", value: "Certidão de casamento do filho (1923)" }
-              ],
-              missing: "Faltam datas de nascimento/casamento/falecimento, outros filhos e os pais deles.",
-              note: ""
-            },
-            {
-              id: "p-joao-jose-martins",
-              name: "João José Martins & Martiniana Alves Martins",
-              relation: "Pais de Antonia Alves Martins",
-              status: "confirmed",
-              facts: [
-                { label: "Região", value: "Tanquinho e Candeal, BA" },
-                { label: "Fonte", value: "Batismo de Antonia (1901) e casamento (1923)" }
-              ],
-              missing: "Faltam datas, outros filhos e os pais do casal.",
-              note: ""
-            }
-          ]
+          id: "m-cordeiro-idade",
+          title: "Em que ano nasceu José dos Santos Cordeiro?",
+          description: "Na certidão de casamento de 1923 (Candeal) consta 33 anos (nasc. ~1890), mas em outra anotação aparece 05/09/1900.",
+          subject: "José dos Santos Cordeiro (data de nascimento)",
+          direction: "Completar dados",
+          hint: "Alguém tem foto de documento, carteira de trabalho, título ou certidão de óbito dele?"
         }
       ]
     },
-    {
+    "minas-acores": {
       id: "minas-acores",
-      name: "Minas Gerais, Rio & Açores: Leite da Silva, Mariano, Simões & Neves",
-      shortName: "Minas & Açores",
-      places: "Inhapim, Dom Cavati, Miraí (MG), Resende (RJ) e Ilha do Pico (Açores)",
-      summary: "Nosso ramo mais antigo já documentado, chegando aos anos 1700 na Ilha do Pico (Portugal). Falta apenas a certidão que fecha 100% o elo entre Joaquina de Dom Cavati e Miraí.",
-      generations: [
+      title: "Árvore da Família — Minas Gerais & Açores",
+      subtitle: "Explore a partir de Zilda e clique para subir geração por geração até Miraí, Resende e a Ilha do Pico (Portugal). Complete irmãos, datas ou lembranças.",
+      places: "Inhapim, Dom Cavati, Miraí (MG), Resende (RJ) e Açores",
+      rootId: "zilda",
+      initialExpanded: ["zilda"],
+      showMissionsOnRoot: true,
+      missions: [
         {
-          label: "Avós maternos (apenas primeiro nome)",
-          people: [
-            {
-              id: "p-zilda",
-              name: "Zilda",
-              relation: "Avó materna (filha de Delfina Leite da Silva e Francisco José Mariano)",
-              status: "confirmed",
-              facts: [
-                { label: "Conexão", value: "Casada com Vivaldo (ramo Cordeiro & Martins)" }
-              ],
-              missing: "",
-              note: "Pessoa viva: exibido apenas o primeiro nome por privacidade. Lembra de uma parente chamada \"Fortunata\" na família."
-            }
-          ]
+          id: "m-delfina-joaquina",
+          title: "Onde e quando faleceram Joaquina Honória e José Leite?",
+          description: "Para fechar 100% a ligação entre Dom Cavati/Inhapim e Miraí, procuramos o falecimento da Joaquina e os nomes dos irmãos da Delfina Leite da Silva.",
+          subject: "Joaquina Honória, José Leite da Silva e irmãos da Delfina",
+          direction: "Completar dados",
+          hint: "Você lembra de tios ou tias da Delfina, de alguma parente chamada Fortunata, ou onde Joaquina foi sepultada?"
         },
         {
-          label: "Bisavós (Minas Gerais)",
-          people: [
-            {
-              id: "p-delfina-leite",
-              name: "Delfina Leite da Silva",
-              relation: "Bisavó materna",
-              status: "confirmed",
-              facts: [
-                { label: "Nascimento", value: "12/06/1914, região de Inhapim, MG (registro tardio em 1954, Dom Cavati)" },
-                { label: "Casamento", value: "Com Francisco José Mariano" },
-                { label: "Pais", value: "José Leite da Silva e Joaquina Honória" }
-              ],
-              missing: "Faltam nomes dos irmãos da Delfina, batismo dela (1914–1916) e data/local de falecimento.",
-              note: "Atenção: os avós anotados na certidão de 1954 (Joviano e Jovina Soares) foram copiados por engano da família do marido."
-            },
-            {
-              id: "p-francisco-mariano",
-              name: "Francisco José Mariano",
-              relation: "Bisavô materno",
-              status: "confirmed",
-              facts: [
-                { label: "Casamento", value: "Com Delfina Leite da Silva" },
-                { label: "Pais", value: "Joviano Soares e Jovina Soares" },
-                { label: "Filho conhecido", value: "Joércio (entre outros filhos)" }
-              ],
-              missing: "Faltam datas e cidades de nascimento/falecimento, irmãos dele e dados dos pais Joviano e Jovina.",
-              note: ""
-            }
-          ]
-        },
-        {
-          label: "Trisavós (Inhapim, Dom Cavati & Miraí)",
-          people: [
-            {
-              id: "p-jose-leite",
-              name: "José Leite da Silva",
-              relation: "Pai de Delfina Leite da Silva",
-              status: "confirmed",
-              facts: [
-                { label: "Casamento (pista Miraí)", value: "08/04/1893 em Miraí, MG, com Joaquina Honória de Jesus" },
-                { label: "Pais", value: "Antônio Leite da Silva e Maria Cecília de Jesus" }
-              ],
-              missing: "Faltam datas de nascimento e falecimento, irmãos e mais informações sobre Antônio Leite e Maria Cecília.",
-              note: "Aparece na escritura de 27/09/1907 em Dores da Vitória (Miraí/Muriaé) vendendo herança do Cap. Manoel F. das Neves."
-            },
-            {
-              id: "p-joaquina-honoria",
-              name: "Joaquina Honória de Jesus (ou da Silva)",
-              relation: "Mãe de Delfina Leite da Silva",
-              status: "clue",
-              facts: [
-                { label: "Nascimento estimado", value: "Por volta de 1875 (região de Miraí, MG)" },
-                { label: "Irmã (pista Miraí)", value: "Maria Fortunata da Conceição (c. 1874, casada em 1894 em Miraí)" }
-              ],
-              missing: "Precisamos da data e local de sepultamento/óbito (possivelmente Dom Cavati) para confirmar oficialmente o vínculo com os pais de Miraí.",
-              note: "Pista forte: na família há lembrança de uma parente chamada \"Fortunata\", o que reforça a ligação com Miraí."
-            }
-          ]
-        },
-        {
-          label: "Tetravós (pista Miraí & Resende)",
-          people: [
-            {
-              id: "p-francisco-simoes",
-              name: "Francisco Antônio Simões & Maria Pereira (ou Joaquina) das Neves",
-              relation: "Possíveis pais de Joaquina Honória",
-              status: "clue",
-              facts: [
-                { label: "Origens", value: "Francisco (Portugal) e Maria (Resende, RJ)" },
-                { label: "Documentos", value: "Citados no testamento do Capitão (1887) e na escritura de herança em Miraí (1907)" }
-              ],
-              missing: "Falta saber a região exata de Portugal onde Francisco nasceu e confirmar o casamento em Resende (c. 1869).",
-              note: "Aguardando retorno de pesquisa enviada à Paróquia de Resende e à Diocese de Leopoldina."
-            }
-          ]
-        },
-        {
-          label: "Pentavós e Raízes nos Açores (Portugal)",
-          people: [
-            {
-              id: "p-capitao-neves",
-              name: "Cap. Manoel Francisco das Neves",
-              relation: "Pai de Maria Pereira das Neves",
-              status: "confirmed",
-              facts: [
-                { label: "Nascimento e batismo", value: "06/02/1822, Prainha, São Roque do Pico (Açores, Portugal), igreja N. Sra. da Ajuda" },
-                { label: "No Brasil", value: "Fazenda dos Neves; testamento feito em 07/01/1887 (Resende, RJ)" },
-                { label: "Pais", value: "José Francisco Neves (1795–1878) e Francisca Rosa Santo António (1784–1851)" },
-                { label: "Irmão conhecido", value: "João Pereira Neves (1819–1891)" }
-              ],
-              missing: "Falta confirmar os dados da primeira esposa no Brasil (mãe da Maria).",
-              note: "Batismo localizado pelo Arquivo da Horta em dezembro de 2026."
-            },
-            {
-              id: "p-avos-acores",
-              name: "Raízes na Ilha do Pico (século XVIII)",
-              relation: "Pais e avós do Cap. Manoel nos Açores",
-              status: "confirmed",
-              facts: [
-                { label: "Pais do Capitão", value: "José Francisco Neves (1795–1878) x Francisca Rosa Santo António (1784–1851), casados em 24/08/1818" },
-                { label: "Avós paternos", value: "Manuel Neves (1753–1796) x Maria Josefa (1763–1829)" },
-                { label: "Avós maternos", value: "Manuel Silveira Rosa (1748–1797) x Maria Santo António (1752–1810)" }
-              ],
-              missing: "",
-              note: "Linha documentada na base portuguesa Porgener até o século XVII (9 gerações)."
-            }
-          ]
+          id: "m-mariano",
+          title: "Mais dados sobre Francisco José Mariano e a família Soares",
+          description: "Sabemos que os pais dele eram Joviano Soares e Jovina Soares e que um dos filhos foi Joércio, mas faltam datas, cidades e outros irmãos.",
+          subject: "Francisco José Mariano (pais Joviano e Jovina Soares)",
+          direction: "Pros lados / Pra cima",
+          hint: "Em qual cidade ele nasceu? Quem eram os irmãos dele e os filhos além do Joércio?"
         }
       ]
     },
-    {
+    "bahia-lyrio": {
       id: "bahia-lyrio",
-      name: "Bahia: Lyrio, Almeida & Cardoso dos Santos",
-      shortName: "Lyrio & Cardoso",
+      title: "Árvore da Família — Lyrio, Almeida & Cardoso",
+      subtitle: "Clique nos cartões para expandir os ramos em Salvador, Castro Alves e Conceição do Almeida. Você pode adicionar irmãos, pais ou lembranças.",
       places: "Salvador, Castro Alves e Conceição do Almeida, BA",
-      summary: "Lado materno e paterno da família da esposa. O ramo Lyrio/Almeida já conecta com árvores antigas da Bahia; o ramo Cardoso/Xavier precisa de uma certidão do Joel.",
-      generations: [
+      rootId: "milena",
+      initialExpanded: ["milena"],
+      showMissionsOnRoot: true,
+      missions: [
         {
-          label: "Geração atual (apenas primeiro nome)",
-          people: [
-            {
-              id: "p-milena-lea",
-              name: "Milena & Lea",
-              relation: "Ramo da família de Milena (Lea é filha de Humberto e Alzira)",
-              status: "confirmed",
-              facts: [
-                { label: "Região", value: "Bahia" }
-              ],
-              missing: "",
-              note: "Pessoas vivas: exibidos apenas os primeiros nomes por privacidade."
-            }
-          ]
+          id: "m-xavier",
+          title: "Origem de Bibiano Xavier e avós de Joel Cardoso dos Santos",
+          description: "Joel nasceu em 29/05/1945 em Castro Alves (BA). A família comenta que o pessoal de Bibiano Xavier não seria do Brasil, mas achamos uma pista de 1933 em Conceição do Almeida.",
+          subject: "Joel Cardoso dos Santos / Bibiano Xavier e Izabel Cardoso",
+          direction: "Pra cima (pais/avós)",
+          hint: "Alguém tem a certidão de nascimento ou casamento do Joel (com os nomes dos avós) ou lembra de onde veio o sobrenome Xavier?"
         },
         {
-          label: "Ramo Lyrio & Souza Lemos",
-          people: [
-            {
-              id: "p-humberto-alzira",
-              name: "Humberto de Almeida Lyrio & Alzira de Souza Lemos",
-              relation: "Antepassados do ramo Lyrio",
-              status: "confirmed",
-              facts: [
-                { label: "Alzira", value: "Nasc. 28/09/1924, falec. 30/07/2011 em Salvador, BA" },
-                { label: "Pais de Alzira", value: "Altino e Eliza" },
-                { label: "Parentesco histórico", value: "Landulfo Alves era primo em 2º grau de Mathilde (mãe de Humberto), via Silvério Hipólito de Araújo e Almeida" }
-              ],
-              missing: "Histórias, fotos antigas ou irmãos de Humberto e Alzira são muito bem-vindos.",
-              note: ""
-            }
-          ]
-        },
-        {
-          label: "Ramo Cardoso dos Santos / Xavier",
-          people: [
-            {
-              id: "p-joel-cardoso",
-              name: "Joel Cardoso dos Santos",
-              relation: "Ramo Castro Alves",
-              status: "confirmed",
-              facts: [
-                { label: "Nascimento", value: "29/05/1945, Castro Alves, BA" },
-                { label: "Pais informados pela família", value: "Bibiano Xavier e Izabel Cardoso" }
-              ],
-              missing: "Precisamos da certidão de nascimento ou casamento do Joel (para ver os nomes dos avós) e de qualquer lembrança sobre a origem da família de Bibiano Xavier.",
-              note: "Pista ainda não provada: em 24/04/1933 casaram em Rio da Dona (Conceição do Almeida, BA) Bibiano José dos Santos (n. 10/12/1911) e Isabel da Cunha Cardoso."
-            }
-          ]
+          id: "m-lyrio",
+          title: "Irmãos, histórias ou fotos de Humberto Lyrio e Alzira",
+          description: "Já temos as datas de Alzira (1924–2011) e a ligação histórica da família Almeida/Lyrio. Queremos registrar irmãos e lembranças.",
+          subject: "Humberto de Almeida Lyrio e Alzira de Souza Lemos",
+          direction: "Pros lados (irmãos/histórias)",
+          hint: "Nomes de irmãos, apelidos ou fotos antigas desse casal ajudam a completar a árvore."
         }
       ]
     }
-  ]
+  },
+
+  /**
+   * Nós da árvore.
+   * Cada nó pode apontar para:
+   * - parents: [idPai, idMae] (cresce PRA CIMA ao clicar em expandir)
+   * - siblings: [{ name, note, status }] (aparece PROS LADOS)
+   * - spouse: texto curto do cônjuge quando relevante
+   * - living: true -> exibe apenas primeiro nome por privacidade
+   */
+  people: {
+    "vitor": {
+      id: "vitor",
+      name: "Vitor",
+      relation: "Raiz desta árvore",
+      living: true,
+      status: "confirmed",
+      dates: "",
+      place: "Bahia / Minas Gerais",
+      parents: ["antonio", "lado-materno"],
+      siblings: [],
+      facts: [
+        { label: "Como navegar", value: "Clique em \"Expandir pais\" acima para abrir o lado paterno e o lado materno." }
+      ],
+      missing: "",
+      note: "Pessoas vivas aparecem apenas com o primeiro nome por privacidade."
+    },
+
+    "antonio": {
+      id: "antonio",
+      name: "Antonio",
+      relation: "Pai de Vitor (Lado Paterno)",
+      living: true,
+      status: "confirmed",
+      dates: "",
+      place: "Candeal e Teofilândia, BA",
+      parents: ["jose-carneiro", "izabel-cordeiro"],
+      siblings: [],
+      facts: [
+        { label: "Origem da família", value: "Candeal e Teofilândia, BA" }
+      ],
+      missing: "",
+      note: "Pessoa viva: apenas primeiro nome por privacidade."
+    },
+
+    "lado-materno": {
+      id: "lado-materno",
+      name: "Lado Materno",
+      relation: "Conexão com os avós Vivaldo e Zilda",
+      living: true,
+      status: "confirmed",
+      dates: "",
+      place: "Candeal (BA) & Inhapim/Miraí (MG)",
+      parents: ["vivaldo", "zilda"],
+      siblings: [],
+      facts: [
+        { label: "Ramos acima", value: "Cordeiro & Martins (BA) e Leite da Silva / Mariano / Açores" }
+      ],
+      missing: "",
+      note: "Clique em expandir acima para ver os ramos de Vivaldo e Zilda."
+    },
+
+    "jose-carneiro": {
+      id: "jose-carneiro",
+      name: "José Carneiro da Silva",
+      relation: "Avô paterno",
+      status: "missing",
+      dates: "Datas a descobrir",
+      place: "Teofilândia, BA",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Região", value: "Teofilândia, BA" },
+        { label: "Casamento", value: "Com Izabel Cordeiro da Silva" }
+      ],
+      missing: "Faltam nomes dos pais, avós, irmãos e datas de nascimento/falecimento.",
+      note: ""
+    },
+
+    "izabel-cordeiro": {
+      id: "izabel-cordeiro",
+      name: "Izabel Cordeiro da Silva",
+      relation: "Avó paterna",
+      status: "confirmed",
+      dates: "08/09/1939 – 08/07/2020",
+      place: "Candeal, BA",
+      parents: ["pai-izabel", "cecilia-cordeiro"],
+      siblings: [],
+      facts: [
+        { label: "Nascimento", value: "08/09/1939, Candeal, BA" },
+        { label: "Falecimento", value: "08/07/2020" },
+        { label: "Mãe", value: "Cecília Cordeiro da Silva" }
+      ],
+      missing: "Falta confirmar o nome do pai e os irmãos da Izabel.",
+      note: "Na família diz-se que Izabel e Vivaldo eram primos carnais."
+    },
+
+    "pai-izabel": {
+      id: "pai-izabel",
+      name: "Pai de Izabel (a descobrir)",
+      relation: "Bisavô paterno",
+      status: "missing",
+      dates: "",
+      place: "Candeal, BA",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "Ainda não temos o nome nem os dados do pai de Izabel Cordeiro da Silva.",
+      note: ""
+    },
+
+    "cecilia-cordeiro": {
+      id: "cecilia-cordeiro",
+      name: "Cecília Cordeiro da Silva",
+      relation: "Bisavó paterna (mãe de Izabel)",
+      status: "clue",
+      dates: "Datas a descobrir",
+      place: "Candeal, BA",
+      parents: [],
+      siblings: [
+        { name: "José dos Santos Cordeiro?", note: "Possível irmão (pista)" }
+      ],
+      facts: [
+        { label: "Região", value: "Candeal, BA" },
+        { label: "Filha conhecida", value: "Izabel Cordeiro da Silva (1939–2020)" }
+      ],
+      missing: "Confirmar se era irmã de José dos Santos Cordeiro e quem eram seus pais e irmãos.",
+      note: "Se era irmã de José dos Santos Cordeiro, os pais dela seriam José Bernardino Cordeiro e Victorina Cordeiro das Mercês."
+    },
+
+    "vivaldo": {
+      id: "vivaldo",
+      name: "Vivaldo",
+      relation: "Avô materno",
+      living: true,
+      status: "confirmed",
+      dates: "",
+      place: "Candeal / Feira de Santana, BA",
+      parents: ["jose-santos-cordeiro", "antonia-alves-martins"],
+      siblings: [],
+      facts: [
+        { label: "Casamento", value: "Com Zilda (ramo Minas & Açores)" }
+      ],
+      missing: "",
+      note: "Apenas primeiro nome por privacidade. Na família diz-se que Vivaldo e Izabel eram primos carnais."
+    },
+
+    "jose-santos-cordeiro": {
+      id: "jose-santos-cordeiro",
+      name: "José dos Santos Cordeiro",
+      relation: "Bisavô (pai de Vivaldo)",
+      status: "confirmed",
+      dates: "Cas. 24/01/1923",
+      place: "Candeal, BA",
+      parents: ["jose-bernardino", "victorina-merces"],
+      siblings: [
+        { name: "Cecília Cordeiro?", note: "Possível irmã" },
+        { name: "João dos Santos Cordeiro?", note: "Possível irmão (pai de Aldete, 1917)" }
+      ],
+      facts: [
+        { label: "Casamento civil", value: "24/01/1923, Candeal, BA (livro 05, fl. 184)" },
+        { label: "Profissão", value: "Lavrador, natural de Candeal" }
+      ],
+      missing: "Divergência na idade: certidão de 1923 diz ~33 anos (nasc. ~1890), outra anotação diz 05/09/1900. Faltam irmãos confirmados.",
+      note: ""
+    },
+
+    "antonia-alves-martins": {
+      id: "antonia-alves-martins",
+      name: "Antonia Alves Martins",
+      relation: "Bisavó (mãe de Vivaldo)",
+      status: "confirmed",
+      dates: "Bat. 06/07/1901",
+      place: "Tanquinho & Candeal, BA",
+      parents: ["joao-jose-martins", "martiniana-martins"],
+      siblings: [],
+      facts: [
+        { label: "Batismo", value: "06/07/1901, Tanquinho, BA" },
+        { label: "Casamento civil", value: "24/01/1923, Candeal, BA (23 anos)" },
+        { label: "Profissão", value: "Costureira" }
+      ],
+      missing: "Faltam data de falecimento e os nomes dos irmãos dela.",
+      note: ""
+    },
+
+    "jose-bernardino": {
+      id: "jose-bernardino",
+      name: "José Bernardino Cordeiro",
+      relation: "Trisavô (pai de José dos Santos)",
+      status: "confirmed",
+      dates: "Século XIX",
+      place: "Candeal, BA",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Fonte", value: "Certidão de casamento do filho (1923)" }
+      ],
+      missing: "Faltam datas, outros filhos e os nomes dos pais dele.",
+      note: ""
+    },
+
+    "victorina-merces": {
+      id: "victorina-merces",
+      name: "Victorina Cordeiro das Mercês",
+      relation: "Trisavó (mãe de José dos Santos)",
+      status: "confirmed",
+      dates: "Século XIX",
+      place: "Candeal, BA",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Fonte", value: "Certidão de casamento do filho (1923)" }
+      ],
+      missing: "Faltam datas, outros filhos e os nomes dos pais dela.",
+      note: ""
+    },
+
+    "joao-jose-martins": {
+      id: "joao-jose-martins",
+      name: "João José Martins",
+      relation: "Trisavô (pai de Antonia)",
+      status: "confirmed",
+      dates: "Século XIX",
+      place: "Tanquinho / Candeal, BA",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Fonte", value: "Batismo de Antonia (1901) e casamento (1923)" }
+      ],
+      missing: "Faltam datas, outros filhos e os nomes dos pais.",
+      note: ""
+    },
+
+    "martiniana-martins": {
+      id: "martiniana-martins",
+      name: "Martiniana Alves Martins",
+      relation: "Trisavó (mãe de Antonia)",
+      status: "confirmed",
+      dates: "Século XIX",
+      place: "Tanquinho / Candeal, BA",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Fonte", value: "Batismo de Antonia (1901) e casamento (1923)" }
+      ],
+      missing: "Faltam datas, outros filhos e os nomes dos pais.",
+      note: ""
+    },
+
+    "zilda": {
+      id: "zilda",
+      name: "Zilda",
+      relation: "Avó materna",
+      living: true,
+      status: "confirmed",
+      dates: "",
+      place: "Minas Gerais / Bahia",
+      parents: ["francisco-mariano", "delfina-leite"],
+      siblings: [
+        { name: "Joércio", note: "Irmão confirmado" }
+      ],
+      facts: [
+        { label: "Casamento", value: "Com Vivaldo (ramo Cordeiro & Martins)" }
+      ],
+      missing: "",
+      note: "Pessoa viva: apenas primeiro nome. Lembra de uma parente chamada \"Fortunata\" na família."
+    },
+
+    "francisco-mariano": {
+      id: "francisco-mariano",
+      name: "Francisco José Mariano",
+      relation: "Bisavô materno",
+      status: "confirmed",
+      dates: "Datas a descobrir",
+      place: "Minas Gerais",
+      parents: ["joviano-soares", "jovina-soares"],
+      siblings: [],
+      facts: [
+        { label: "Casamento", value: "Com Delfina Leite da Silva" },
+        { label: "Filhos conhecidos", value: "Zilda, Joércio (e outros a completar)" }
+      ],
+      missing: "Faltam cidade/datas de nascimento e falecimento e os nomes dos irmãos dele.",
+      note: ""
+    },
+
+    "joviano-soares": {
+      id: "joviano-soares",
+      name: "Joviano Soares",
+      relation: "Trisavô (pai de Francisco Mariano)",
+      status: "confirmed",
+      dates: "",
+      place: "Minas Gerais",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "Faltam datas, cidade, irmãos e pais de Joviano Soares.",
+      note: ""
+    },
+
+    "jovina-soares": {
+      id: "jovina-soares",
+      name: "Jovina Soares",
+      relation: "Trisavó (mãe de Francisco Mariano)",
+      status: "confirmed",
+      dates: "",
+      place: "Minas Gerais",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "Faltam datas, cidade, irmãos e pais de Jovina Soares.",
+      note: ""
+    },
+
+    "delfina-leite": {
+      id: "delfina-leite",
+      name: "Delfina Leite da Silva",
+      relation: "Bisavó materna",
+      status: "confirmed",
+      dates: "Nasc. 12/06/1914",
+      place: "Inhapim / Dom Cavati, MG",
+      parents: ["jose-leite", "joaquina-honoria"],
+      siblings: [],
+      facts: [
+        { label: "Nascimento", value: "12/06/1914, região de Inhapim, MG (reg. tardio 1954, Dom Cavati)" },
+        { label: "Casamento", value: "Com Francisco José Mariano" }
+      ],
+      missing: "Faltam os nomes dos irmãos da Delfina, o batismo (1914–1916) e data/local de falecimento.",
+      note: "Na certidão de 1954 os avós foram copiados por engano da família do marido."
+    },
+
+    "jose-leite": {
+      id: "jose-leite",
+      name: "José Leite da Silva",
+      relation: "Trisavô (pai de Delfina)",
+      status: "confirmed",
+      dates: "Cas. 08/04/1893 (pista)",
+      place: "Miraí / Inhapim, MG",
+      parents: ["antonio-leite", "maria-cecilia"],
+      siblings: [],
+      facts: [
+        { label: "Casamento (pista Miraí)", value: "08/04/1893 em Miraí, MG, com Joaquina Honória de Jesus" },
+        { label: "Documento", value: "Escritura de 27/09/1907 em Dores da Vitória (Miraí)" }
+      ],
+      missing: "Faltam datas de nascimento e falecimento e os irmãos dele.",
+      note: ""
+    },
+
+    "antonio-leite": {
+      id: "antonio-leite",
+      name: "Antônio Leite da Silva",
+      relation: "Tetravô (pai de José Leite)",
+      status: "confirmed",
+      dates: "Século XIX",
+      place: "Minas Gerais",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "Faltam datas, cidade e outros filhos.",
+      note: ""
+    },
+
+    "maria-cecilia": {
+      id: "maria-cecilia",
+      name: "Maria Cecília de Jesus",
+      relation: "Tetravó (mãe de José Leite)",
+      status: "confirmed",
+      dates: "Século XIX",
+      place: "Minas Gerais",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "Faltam datas, cidade e outros filhos.",
+      note: ""
+    },
+
+    "joaquina-honoria": {
+      id: "joaquina-honoria",
+      name: "Joaquina Honória de Jesus",
+      relation: "Trisavó (mãe de Delfina)",
+      status: "clue",
+      dates: "c. 1875",
+      place: "Miraí / Dom Cavati, MG",
+      parents: ["francisco-simoes", "maria-neves"],
+      siblings: [
+        { name: "Maria Fortunata da Conceição", note: "Irmã (c. 1874, cas. 1894 Miraí)" }
+      ],
+      facts: [
+        { label: "Pista de família", value: "Lembrança de uma parente chamada \"Fortunata\"" }
+      ],
+      missing: "Falta a data e o local de falecimento/sepultamento (possivelmente Dom Cavati) para provar 100% o elo com Miraí.",
+      note: ""
+    },
+
+    "francisco-simoes": {
+      id: "francisco-simoes",
+      name: "Francisco Antônio Simões",
+      relation: "Tetravô (pista Miraí)",
+      status: "clue",
+      dates: "Século XIX",
+      place: "Portugal → Resende (RJ) / Miraí (MG)",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Origem", value: "Portugal (região exata a descobrir)" },
+        { label: "Documentos", value: "Testamento do Capitão (1887) e escritura em Miraí (1907)" }
+      ],
+      missing: "Falta a cidade exata em Portugal e o registro do casamento em Resende (c. 1869).",
+      note: ""
+    },
+
+    "maria-neves": {
+      id: "maria-neves",
+      name: "Maria Pereira (Joaquina) das Neves",
+      relation: "Tetravó (pista Miraí & Resende)",
+      status: "clue",
+      dates: "Século XIX",
+      place: "Resende (RJ) / Miraí (MG)",
+      parents: ["capitao-neves"],
+      siblings: [],
+      facts: [
+        { label: "Origem", value: "Resende, RJ" },
+        { label: "Documentos", value: "Citada no testamento do pai (1887) e na escritura de 1907" }
+      ],
+      missing: "Confirmar a mãe dela (primeira esposa do Capitão no Brasil).",
+      note: ""
+    },
+
+    "capitao-neves": {
+      id: "capitao-neves",
+      name: "Cap. Manoel Francisco das Neves",
+      relation: "Pentavô (Ilha do Pico, Açores)",
+      status: "confirmed",
+      dates: "Bat. 06/02/1822",
+      place: "Prainha, São Roque do Pico (Açores) → Resende, RJ",
+      parents: ["jose-francisco-neves", "francisca-rosa"],
+      siblings: [
+        { name: "João Pereira Neves", note: "1819–1891 (irmão)" }
+      ],
+      facts: [
+        { label: "Batismo", value: "06/02/1822, igreja N. Sra. da Ajuda, Prainha (Açores)" },
+        { label: "No Brasil", value: "Fazenda dos Neves; testamento em 07/01/1887" }
+      ],
+      missing: "Falta confirmar os dados da primeira esposa no Brasil.",
+      note: "Batismo localizado pelo Arquivo da Horta em dez/2026."
+    },
+
+    "jose-francisco-neves": {
+      id: "jose-francisco-neves",
+      name: "José Francisco Neves",
+      relation: "Hexavô (Açores)",
+      status: "confirmed",
+      dates: "1795 – 1878",
+      place: "Ilha do Pico, Açores",
+      parents: ["manuel-neves-1753", "maria-josefa-1763"],
+      siblings: [],
+      facts: [
+        { label: "Casamento", value: "24/08/1818 com Francisca Rosa Santo António" }
+      ],
+      missing: "",
+      note: "Linha documentada na base Porgener até o século XVII."
+    },
+
+    "francisca-rosa": {
+      id: "francisca-rosa",
+      name: "Francisca Rosa Santo António",
+      relation: "Hexavó (Açores)",
+      status: "confirmed",
+      dates: "1784 – 1851",
+      place: "Ilha do Pico, Açores",
+      parents: ["manuel-silveira-rosa", "maria-santo-antonio"],
+      siblings: [],
+      facts: [
+        { label: "Casamento", value: "24/08/1818 com José Francisco Neves" }
+      ],
+      missing: "",
+      note: ""
+    },
+
+    "manuel-neves-1753": {
+      id: "manuel-neves-1753",
+      name: "Manuel Neves",
+      relation: "Heptavô (Açores)",
+      status: "confirmed",
+      dates: "1753 – 1796",
+      place: "Ilha do Pico, Açores",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Base", value: "Porgener (9 gerações até os anos 1600)" }],
+      missing: "",
+      note: ""
+    },
+
+    "maria-josefa-1763": {
+      id: "maria-josefa-1763",
+      name: "Maria Josefa",
+      relation: "Heptavó (Açores)",
+      status: "confirmed",
+      dates: "1763 – 1829",
+      place: "Ilha do Pico, Açores",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "",
+      note: ""
+    },
+
+    "manuel-silveira-rosa": {
+      id: "manuel-silveira-rosa",
+      name: "Manuel Silveira Rosa",
+      relation: "Heptavô (Açores)",
+      status: "confirmed",
+      dates: "1748 – 1797",
+      place: "Ilha do Pico, Açores",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "",
+      note: ""
+    },
+
+    "maria-santo-antonio": {
+      id: "maria-santo-antonio",
+      name: "Maria Santo António",
+      relation: "Heptavó (Açores)",
+      status: "confirmed",
+      dates: "1752 – 1810",
+      place: "Ilha do Pico, Açores",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "",
+      note: ""
+    },
+
+    // --- Família Lyrio & Cardoso (totalmente isolada em seu próprio link) ---
+    "milena": {
+      id: "milena",
+      name: "Milena",
+      relation: "Raiz do ramo Lyrio & Cardoso",
+      living: true,
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["joel-cardoso", "lea"],
+      siblings: [],
+      facts: [
+        { label: "Como navegar", value: "Clique em \"Expandir pais\" para subir nos ramos Cardoso/Xavier e Lyrio/Almeida." }
+      ],
+      missing: "",
+      note: "Pessoas vivas aparecem apenas com o primeiro nome por privacidade."
+    },
+
+    "lea": {
+      id: "lea",
+      name: "Lea",
+      relation: "Ramo Lyrio & Souza Lemos",
+      living: true,
+      status: "confirmed",
+      dates: "",
+      place: "Salvador, BA",
+      parents: ["humberto-lyrio", "alzira-lemos"],
+      siblings: [],
+      facts: [],
+      missing: "",
+      note: "Pessoa viva: apenas primeiro nome por privacidade."
+    },
+
+    "humberto-lyrio": {
+      id: "humberto-lyrio",
+      name: "Humberto de Almeida Lyrio",
+      relation: "Pai de Lea (ramo Lyrio)",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Parentesco histórico", value: "Landulfo Alves era primo em 2º grau de Mathilde (mãe de Humberto), via Silvério Hipólito de Araújo e Almeida" }
+      ],
+      missing: "Irmãos, datas e histórias antigas de Humberto são bem-vindos.",
+      note: ""
+    },
+
+    "alzira-lemos": {
+      id: "alzira-lemos",
+      name: "Alzira de Souza Lemos",
+      relation: "Mãe de Lea",
+      status: "confirmed",
+      dates: "28/09/1924 – 30/07/2011",
+      place: "Salvador, BA",
+      parents: ["altino-eliza"],
+      siblings: [],
+      facts: [
+        { label: "Nascimento", value: "28/09/1924" },
+        { label: "Falecimento", value: "30/07/2011, Salvador, BA" },
+        { label: "Pais", value: "Altino e Eliza" }
+      ],
+      missing: "Faltam sobrenomes completos de Altino e Eliza e nomes dos irmãos de Alzira.",
+      note: ""
+    },
+
+    "altino-eliza": {
+      id: "altino-eliza",
+      name: "Altino & Eliza",
+      relation: "Pais de Alzira de Souza Lemos",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "Faltam sobrenomes completos, datas e cidades.",
+      note: ""
+    },
+
+    "joel-cardoso": {
+      id: "joel-cardoso",
+      name: "Joel Cardoso dos Santos",
+      relation: "Ramo Castro Alves",
+      status: "confirmed",
+      dates: "Nasc. 29/05/1945",
+      place: "Castro Alves, BA",
+      parents: ["bibiano-xavier", "izabel-cardoso"],
+      siblings: [],
+      facts: [
+        { label: "Nascimento", value: "29/05/1945, Castro Alves, BA" }
+      ],
+      missing: "Precisamos da certidão de nascimento ou casamento do Joel para confirmar os nomes dos avós.",
+      note: ""
+    },
+
+    "bibiano-xavier": {
+      id: "bibiano-xavier",
+      name: "Bibiano Xavier",
+      relation: "Pai de Joel Cardoso dos Santos",
+      status: "clue",
+      dates: "Pista: n. 10/12/1911?",
+      place: "Castro Alves / Conceição do Almeida, BA",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Pista 1933", value: "Casamento em 24/04/1933 em Rio da Dona (Conceição do Almeida): Bibiano José dos Santos x Isabel da Cunha Cardoso" }
+      ],
+      missing: "Confirmar se é o mesmo Bibiano de 1933 e de onde veio o sobrenome Xavier (família comenta origem fora do Brasil).",
+      note: ""
+    },
+
+    "izabel-cardoso": {
+      id: "izabel-cardoso",
+      name: "Izabel Cardoso",
+      relation: "Mãe de Joel Cardoso dos Santos",
+      status: "clue",
+      dates: "",
+      place: "Castro Alves / Conceição do Almeida, BA",
+      parents: [],
+      siblings: [],
+      facts: [],
+      missing: "Confirmar nome completo (pista: Isabel da Cunha Cardoso), pais e irmãos.",
+      note: ""
+    }
+  }
 };
