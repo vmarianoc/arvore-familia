@@ -1,13 +1,13 @@
 /**
- * Configuração e dados em formato de árvore genealógica conectada.
+ * Configuração e dados da árvore genealógica (enriquecida com FamilySearch).
  *
- * Links prontos para enviar para cada família (sem mostrar perguntas das outras):
+ * Links prontos para enviar para cada família (sem misturar perguntas):
  * - Árvore do Vitor (expansível):       index.html
  * - Bahia (Lado Paterno):               index.html?ramo=bahia-paterno
  * - Bahia (Cordeiro & Martins):         index.html?ramo=bahia-cordeiro
  * - Minas Gerais & Açores:              index.html?ramo=minas-acores
  * - Bahia (Lyrio & Cardoso):            index.html?ramo=bahia-lyrio
- * - Painel de links para o Vitor:       index.html?admin=1
+ * - Painel de links (só para o Vitor):  index.html?admin=1
  */
 window.FAMILY_TREE_CONFIG = {
   coordinatorName: "Vitor",
@@ -17,18 +17,11 @@ window.FAMILY_TREE_CONFIG = {
 };
 
 window.FAMILY_TREE_DATA = {
-  /**
-   * Cada família/visão define:
-   * - rootId: pessoa ou nó inicial da árvore
-   * - initialExpanded: nós que já começam abertos (o restante expande ao clicar)
-   * - allowOtherBranches: se false, trava estritamente naquela família
-   * - missions: perguntas exibidas APENAS nessa família
-   */
   families: {
     "vitor": {
       id: "vitor",
       title: "Árvore da Família do Vitor",
-      subtitle: "Clique nos cartões para ir expandindo os pais e antepassados. Você pode completar datas, irmãos, cônjuges ou histórias em qualquer ponto.",
+      subtitle: "Toque em expandir para subir gerações, ou toque em qualquer pessoa para adicionar pais, irmãos ou datas.",
       places: "Bahia, Minas Gerais, Rio de Janeiro e Açores",
       rootId: "vitor",
       initialExpanded: ["vitor"],
@@ -37,8 +30,8 @@ window.FAMILY_TREE_DATA = {
     },
     "bahia-paterno": {
       id: "bahia-paterno",
-      title: "Árvore da Família — Bahia (Carneiro da Silva & Cordeiro)",
-      subtitle: "Veja a árvore começando por Antonio e clique para expandir para cima. Você pode adicionar irmãos, cônjuges, pais ou datas que lembrar.",
+      title: "Bahia · Carneiro da Silva & Cordeiro",
+      subtitle: "Explore a partir de Antonio e toque em expandir para subir gerações. Complete pais, irmãos ou datas que lembrar.",
       places: "Teofilândia e Candeal, BA",
       rootId: "antonio",
       initialExpanded: ["antonio"],
@@ -64,8 +57,8 @@ window.FAMILY_TREE_DATA = {
     },
     "bahia-cordeiro": {
       id: "bahia-cordeiro",
-      title: "Árvore da Família — Cordeiro & Alves Martins",
-      subtitle: "Veja a árvore a partir de Vivaldo e clique para ir expandindo os pais e avós em Candeal e Tanquinho. Você pode completar irmãos, datas e histórias.",
+      title: "Bahia · Cordeiro & Alves Martins",
+      subtitle: "Explore a partir de Vivaldo e toque em expandir para subir gerações em Candeal e Tanquinho.",
       places: "Candeal e Tanquinho, BA",
       rootId: "vivaldo",
       initialExpanded: ["vivaldo"],
@@ -91,8 +84,8 @@ window.FAMILY_TREE_DATA = {
     },
     "minas-acores": {
       id: "minas-acores",
-      title: "Árvore da Família — Minas Gerais & Açores",
-      subtitle: "Explore a partir de Zilda e clique para subir geração por geração até Miraí, Resende e a Ilha do Pico (Portugal). Complete irmãos, datas ou lembranças.",
+      title: "Minas Gerais & Açores",
+      subtitle: "Explore a partir de Zilda e suba geração por geração até Miraí, Resende e a Ilha do Pico (Portugal).",
       places: "Inhapim, Dom Cavati, Miraí (MG), Resende (RJ) e Açores",
       rootId: "zilda",
       initialExpanded: ["zilda"],
@@ -109,7 +102,7 @@ window.FAMILY_TREE_DATA = {
         {
           id: "m-mariano",
           title: "Mais dados sobre Francisco José Mariano e a família Soares",
-          description: "Sabemos que os pais dele eram Joviano Soares e Jovina Soares e que um dos filhos foi Joércio, mas faltam datas, cidades e outros irmãos.",
+          description: "Sabemos que os pais dele eram Joviano Soares e Jovina Maria Soares e que um dos filhos foi Joércio, mas faltam datas, cidades e outros irmãos.",
           subject: "Francisco José Mariano (pais Joviano e Jovina Soares)",
           direction: "Pros lados / Pra cima",
           hint: "Em qual cidade ele nasceu? Quem eram os irmãos dele e os filhos além do Joércio?"
@@ -118,8 +111,8 @@ window.FAMILY_TREE_DATA = {
     },
     "bahia-lyrio": {
       id: "bahia-lyrio",
-      title: "Árvore da Família — Lyrio, Almeida & Cardoso",
-      subtitle: "Clique nos cartões para expandir os ramos em Salvador, Castro Alves e Conceição do Almeida. Você pode adicionar irmãos, pais ou lembranças.",
+      title: "Bahia · Lyrio, Almeida & Cardoso",
+      subtitle: "Toque em expandir para subir gerações nos ramos Lyrio, Almeida Sampaio, Souza Lemos e Cardoso (com retratos históricos do FamilySearch).",
       places: "Salvador, Castro Alves e Conceição do Almeida, BA",
       rootId: "milena",
       initialExpanded: ["milena"],
@@ -136,7 +129,7 @@ window.FAMILY_TREE_DATA = {
         {
           id: "m-lyrio",
           title: "Irmãos, histórias ou fotos de Humberto Lyrio e Alzira",
-          description: "Já temos as datas de Alzira (1924–2011) e a ligação histórica da família Almeida/Lyrio. Queremos registrar irmãos e lembranças.",
+          description: "Subimos várias gerações dos ramos Lyrio, Almeida Sampaio e Souza Lemos. Nomes de irmãos, histórias ou fotos novas são muito bem-vindos.",
           subject: "Humberto de Almeida Lyrio e Alzira de Souza Lemos",
           direction: "Pros lados (irmãos/histórias)",
           hint: "Nomes de irmãos, apelidos ou fotos antigas desse casal ajudam a completar a árvore."
@@ -145,14 +138,6 @@ window.FAMILY_TREE_DATA = {
     }
   },
 
-  /**
-   * Nós da árvore.
-   * Cada nó pode apontar para:
-   * - parents: [idPai, idMae] (cresce PRA CIMA ao clicar em expandir)
-   * - siblings: [{ name, note, status }] (aparece PROS LADOS)
-   * - spouse: texto curto do cônjuge quando relevante
-   * - living: true -> exibe apenas primeiro nome por privacidade
-   */
   people: {
     "vitor": {
       id: "vitor",
@@ -165,7 +150,7 @@ window.FAMILY_TREE_DATA = {
       parents: ["antonio", "lado-materno"],
       siblings: [],
       facts: [
-        { label: "Como navegar", value: "Clique em \"Expandir pais\" acima para abrir o lado paterno e o lado materno." }
+        { label: "Como navegar", value: "Toque em Expandir acima para abrir o lado paterno e o lado materno." }
       ],
       missing: "",
       note: "Pessoas vivas aparecem apenas com o primeiro nome por privacidade."
@@ -202,7 +187,7 @@ window.FAMILY_TREE_DATA = {
         { label: "Ramos acima", value: "Cordeiro & Martins (BA) e Leite da Silva / Mariano / Açores" }
       ],
       missing: "",
-      note: "Clique em expandir acima para ver os ramos de Vivaldo e Zilda."
+      note: "Toque em Expandir acima para ver os ramos de Vivaldo e Zilda."
     },
 
     "jose-carneiro": {
@@ -392,6 +377,7 @@ window.FAMILY_TREE_DATA = {
       note: ""
     },
 
+    // --- Minas Gerais, Rio & Açores ---
     "zilda": {
       id: "zilda",
       name: "Zilda",
@@ -444,7 +430,7 @@ window.FAMILY_TREE_DATA = {
 
     "jovina-soares": {
       id: "jovina-soares",
-      name: "Jovina Soares",
+      name: "Jovina Maria Soares",
       relation: "Trisavó (mãe de Francisco Mariano)",
       status: "confirmed",
       dates: "",
@@ -452,7 +438,7 @@ window.FAMILY_TREE_DATA = {
       parents: [],
       siblings: [],
       facts: [],
-      missing: "Faltam datas, cidade, irmãos e pais de Jovina Soares.",
+      missing: "Faltam datas, cidade, irmãos e pais de Jovina Maria Soares.",
       note: ""
     },
 
@@ -520,7 +506,7 @@ window.FAMILY_TREE_DATA = {
 
     "joaquina-honoria": {
       id: "joaquina-honoria",
-      name: "Joaquina Honória de Jesus",
+      name: "Joaquina Honória da Silva (ou de Jesus)",
       relation: "Trisavó (mãe de Delfina)",
       status: "clue",
       dates: "c. 1875",
@@ -543,7 +529,7 @@ window.FAMILY_TREE_DATA = {
       status: "clue",
       dates: "Século XIX",
       place: "Portugal → Resende (RJ) / Miraí (MG)",
-      parents: [],
+      parents: ["antonio-simoes", "anna-peixoto"],
       siblings: [],
       facts: [
         { label: "Origem", value: "Portugal (região exata a descobrir)" },
@@ -553,20 +539,48 @@ window.FAMILY_TREE_DATA = {
       note: ""
     },
 
+    "antonio-simoes": {
+      id: "antonio-simoes",
+      name: "Antônio Simões",
+      relation: "Pentavô (FamilySearch)",
+      status: "clue",
+      dates: "Século XIX",
+      place: "Portugal",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch (pai de Francisco Antônio Simões)" }],
+      missing: "Faltam datas e freguesia em Portugal.",
+      note: ""
+    },
+
+    "anna-peixoto": {
+      id: "anna-peixoto",
+      name: "Anna Peixoto",
+      relation: "Pentavó (FamilySearch)",
+      status: "clue",
+      dates: "Século XIX",
+      place: "Portugal",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch (mãe de Francisco Antônio Simões)" }],
+      missing: "Faltam datas e freguesia em Portugal.",
+      note: ""
+    },
+
     "maria-neves": {
       id: "maria-neves",
-      name: "Maria Pereira (Joaquina) das Neves",
+      name: "Maria Antonia / Pereira das Neves",
       relation: "Tetravó (pista Miraí & Resende)",
       status: "clue",
       dates: "Século XIX",
       place: "Resende (RJ) / Miraí (MG)",
-      parents: ["capitao-neves"],
+      parents: ["capitao-neves", "joaquina-honoria-neves"],
       siblings: [],
       facts: [
         { label: "Origem", value: "Resende, RJ" },
         { label: "Documentos", value: "Citada no testamento do pai (1887) e na escritura de 1907" }
       ],
-      missing: "Confirmar a mãe dela (primeira esposa do Capitão no Brasil).",
+      missing: "Confirmar os registros de batismo e casamento em Resende.",
       note: ""
     },
 
@@ -583,10 +597,111 @@ window.FAMILY_TREE_DATA = {
       ],
       facts: [
         { label: "Batismo", value: "06/02/1822, igreja N. Sra. da Ajuda, Prainha (Açores)" },
-        { label: "No Brasil", value: "Fazenda dos Neves; testamento em 07/01/1887" }
+        { label: "No Brasil", value: "Fazenda dos Neves; testamento em 07/01/1887" },
+        { label: "2ª esposa (FamilySearch)", value: "D. Esmeria Teixeira da Conceição Neves (com retrato histórico no FamilySearch)" }
       ],
-      missing: "Falta confirmar os dados da primeira esposa no Brasil.",
+      missing: "",
       note: "Batismo localizado pelo Arquivo da Horta em dez/2026."
+    },
+
+    "joaquina-honoria-neves": {
+      id: "joaquina-honoria-neves",
+      name: "D. Joaquina Honória de Jesus",
+      relation: "Pentavó (1ª esposa do Cap. Manoel)",
+      status: "clue",
+      dates: "Século XIX",
+      place: "Resende, RJ / Minas Gerais",
+      parents: ["francisco-silveira", "fortunata-maria"],
+      siblings: [],
+      facts: [
+        { label: "Fonte", value: "Árvore FamilySearch (esposa do Cap. Manoel Francisco das Neves)" }
+      ],
+      missing: "Confirmar datas de nascimento, casamento e falecimento.",
+      note: "O nome da mãe dela (Fortunata) pode explicar a tradição do nome Fortunata na família."
+    },
+
+    "francisco-silveira": {
+      id: "francisco-silveira",
+      name: "Francisco da Silveira",
+      relation: "Hexavô (pai de D. Joaquina)",
+      status: "clue",
+      dates: "Século XVIII–XIX",
+      place: "Brasil / Portugal",
+      parents: ["francisco-silveira-pai", "maria-rosa-silveira"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "francisco-silveira-pai": {
+      id: "francisco-silveira-pai",
+      name: "Francisco da Silveira",
+      relation: "Heptavô",
+      status: "clue",
+      dates: "Século XVIII",
+      place: "",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "maria-rosa-silveira": {
+      id: "maria-rosa-silveira",
+      name: "Maria Rosa",
+      relation: "Heptavó",
+      status: "clue",
+      dates: "Século XVIII",
+      place: "",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "fortunata-maria": {
+      id: "fortunata-maria",
+      name: "Fortunata Maria da Conceição",
+      relation: "Hexavó (mãe de D. Joaquina)",
+      status: "clue",
+      dates: "Século XVIII–XIX",
+      place: "",
+      parents: ["thome-ferreira", "maria-quiteria"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "thome-ferreira": {
+      id: "thome-ferreira",
+      name: "Thomé Ferreira",
+      relation: "Heptavô",
+      status: "clue",
+      dates: "Século XVIII",
+      place: "",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "maria-quiteria": {
+      id: "maria-quiteria",
+      name: "Maria Quitéria",
+      relation: "Heptavó",
+      status: "clue",
+      dates: "Século XVIII",
+      place: "",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "Árvore FamilySearch" }],
+      missing: "",
+      note: ""
     },
 
     "jose-francisco-neves": {
@@ -677,7 +792,7 @@ window.FAMILY_TREE_DATA = {
       note: ""
     },
 
-    // --- Família Lyrio & Cardoso (totalmente isolada em seu próprio link) ---
+    // --- Família Lyrio, Almeida Sampaio, Souza Lemos & Cardoso (Milena) ---
     "milena": {
       id: "milena",
       name: "Milena",
@@ -689,7 +804,7 @@ window.FAMILY_TREE_DATA = {
       parents: ["joel-cardoso", "lea"],
       siblings: [],
       facts: [
-        { label: "Como navegar", value: "Clique em \"Expandir pais\" para subir nos ramos Cardoso/Xavier e Lyrio/Almeida." }
+        { label: "Como navegar", value: "Toque em Expandir para subir nos ramos Cardoso/Xavier, Lyrio/Almeida e Souza Lemos." }
       ],
       missing: "",
       note: "Pessoas vivas aparecem apenas com o primeiro nome por privacidade."
@@ -717,12 +832,250 @@ window.FAMILY_TREE_DATA = {
       status: "confirmed",
       dates: "",
       place: "Bahia",
-      parents: [],
+      parents: ["ignacio-lyrio", "mathilde-lyrio"],
       siblings: [],
       facts: [
         { label: "Parentesco histórico", value: "Landulfo Alves era primo em 2º grau de Mathilde (mãe de Humberto), via Silvério Hipólito de Araújo e Almeida" }
       ],
       missing: "Irmãos, datas e histórias antigas de Humberto são bem-vindos.",
+      note: ""
+    },
+
+    "ignacio-lyrio": {
+      id: "ignacio-lyrio",
+      name: "Ignácio Francisco de Almeida Lyrio",
+      relation: "Pai de Humberto",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/uucgi/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["reinaldo-lyrio", "maria-manoela-lyrio"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
+      note: ""
+    },
+
+    "reinaldo-lyrio": {
+      id: "reinaldo-lyrio",
+      name: "Reinaldo Francisco de Almeida Lyrio",
+      relation: "Pai de Ignácio",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["andre-lyrio", "maria-alexandrina"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "maria-manoela-lyrio": {
+      id: "maria-manoela-lyrio",
+      name: "Maria Manoela de Almeida Lyrio",
+      relation: "Mãe de Ignácio",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "Faltam os pais e datas de Maria Manoela.",
+      note: ""
+    },
+
+    "mathilde-lyrio": {
+      id: "mathilde-lyrio",
+      name: "Mathilde Almeida Sampaio Lyrio",
+      relation: "Mãe de Humberto",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/w94fk/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["francisco-antonio-lyrio", "isabel-sampaio"],
+      siblings: [],
+      facts: [
+        { label: "Parentesco histórico", value: "Prima em 2º grau de Landulfo Alves (via Silvério Hipólito de Araújo e Almeida)" }
+      ],
+      missing: "",
+      note: ""
+    },
+
+    "francisco-antonio-lyrio": {
+      id: "francisco-antonio-lyrio",
+      name: "Francisco Antônio de Almeida Lyrio",
+      relation: "Pai de Mathilde",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/0b46l/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["andre-lyrio", "maria-alexandrina"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
+      note: ""
+    },
+
+    "andre-lyrio": {
+      id: "andre-lyrio",
+      name: "André Fernandes Cardoso Lyrio",
+      relation: "Patriarca do ramo Lyrio",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/lb46l/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["jose-fernandes-cardoso", "francisca-maria-souza"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
+      note: ""
+    },
+
+    "jose-fernandes-cardoso": {
+      id: "jose-fernandes-cardoso",
+      name: "José Fernandes da Silva Cardoso",
+      relation: "Pai de André Fernandes Cardoso Lyrio",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/g664o/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
+      note: ""
+    },
+
+    "francisca-maria-souza": {
+      id: "francisca-maria-souza",
+      name: "Francisca Maria de Souza",
+      relation: "Mãe de André Fernandes Cardoso Lyrio",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "maria-alexandrina": {
+      id: "maria-alexandrina",
+      name: "Maria Alexandrina do Amor Divino",
+      relation: "Esposa de André Fernandes Cardoso Lyrio",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["reinaldo-almeida", "luiza-maria-jesus"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "isabel-sampaio": {
+      id: "isabel-sampaio",
+      name: "Isabel de Almeida Sampaio",
+      relation: "Mãe de Mathilde",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/wprys/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["antonio-porphyrio", "isabel-maria-sampaio"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
+      note: ""
+    },
+
+    "antonio-porphyrio": {
+      id: "antonio-porphyrio",
+      name: "Antonio Porphyrio de Almeida",
+      relation: "Pai de Isabel de Almeida Sampaio",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/fc46l/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["reinaldo-almeida", "luiza-maria-jesus"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
+      note: ""
+    },
+
+    "reinaldo-almeida": {
+      id: "reinaldo-almeida",
+      name: "Reinaldo Francisco de Almeida",
+      relation: "Antepassado do ramo Almeida",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "luiza-maria-jesus": {
+      id: "luiza-maria-jesus",
+      name: "Luiza Maria de Jesus",
+      relation: "Antepassada do ramo Almeida",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "isabel-maria-sampaio": {
+      id: "isabel-maria-sampaio",
+      name: "Isabel Maria de Almeida Sampaio",
+      relation: "Mãe de Isabel de Almeida Sampaio",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/mdzgl/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["silverio-hipolito", "maria-rosa-sampaio"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
+      note: ""
+    },
+
+    "silverio-hipolito": {
+      id: "silverio-hipolito",
+      name: "Silvério Hipólito de Araújo e Almeida",
+      relation: "Patriarca do ramo Araújo e Almeida",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/dse0g/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [
+        { label: "Conexão histórica", value: "Ancestral comum com Landulfo Alves" }
+      ],
+      missing: "",
+      note: ""
+    },
+
+    "maria-rosa-sampaio": {
+      id: "maria-rosa-sampaio",
+      name: "Maria Rosa da Assumpção Sampaio",
+      relation: "Esposa de Silvério Hipólito",
+      photo: "https://tree-portraits-pgp.familysearchcdn.org/pc46l/thumb200s.jpg",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch (com retrato histórico)" }],
+      missing: "",
       note: ""
     },
 
@@ -733,28 +1086,125 @@ window.FAMILY_TREE_DATA = {
       status: "confirmed",
       dates: "28/09/1924 – 30/07/2011",
       place: "Salvador, BA",
-      parents: ["altino-eliza"],
+      parents: ["altino-lemos", "eliza-lemos"],
       siblings: [],
       facts: [
         { label: "Nascimento", value: "28/09/1924" },
-        { label: "Falecimento", value: "30/07/2011, Salvador, BA" },
-        { label: "Pais", value: "Altino e Eliza" }
+        { label: "Falecimento", value: "30/07/2011, Salvador, BA" }
       ],
-      missing: "Faltam sobrenomes completos de Altino e Eliza e nomes dos irmãos de Alzira.",
+      missing: "Faltam os nomes dos irmãos de Alzira.",
       note: ""
     },
 
-    "altino-eliza": {
-      id: "altino-eliza",
-      name: "Altino & Eliza",
-      relation: "Pais de Alzira de Souza Lemos",
+    "altino-lemos": {
+      id: "altino-lemos",
+      name: "Altino de Souza Lemos",
+      relation: "Pai de Alzira",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["joaquim-ignacio-lemos", "maria-francisca-jesus"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "Faltam datas e irmãos de Altino.",
+      note: ""
+    },
+
+    "eliza-lemos": {
+      id: "eliza-lemos",
+      name: "Eliza de Oliveira Lemos",
+      relation: "Mãe de Alzira",
       status: "confirmed",
       dates: "",
       place: "Bahia",
       parents: [],
       siblings: [],
-      facts: [],
-      missing: "Faltam sobrenomes completos, datas e cidades.",
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "Faltam os pais, irmãos e datas de Eliza.",
+      note: ""
+    },
+
+    "joaquim-ignacio-lemos": {
+      id: "joaquim-ignacio-lemos",
+      name: "Joaquim Ignácio de Souza Lemos",
+      relation: "Avô de Alzira",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["jose-souza-bittencourt", "emerenciana-espirito-santo"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "maria-francisca-jesus": {
+      id: "maria-francisca-jesus",
+      name: "Maria Francisca de Jesus",
+      relation: "Avó de Alzira",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "jose-souza-bittencourt": {
+      id: "jose-souza-bittencourt",
+      name: "José de Souza Bittencourt",
+      relation: "Bisavô de Alzira",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "emerenciana-espirito-santo": {
+      id: "emerenciana-espirito-santo",
+      name: "Emerenciana Maria do Espírito Santo",
+      relation: "Bisavó de Alzira",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: ["francisco-jose-lemos", "vicencia-maria-jesus"],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "francisco-jose-lemos": {
+      id: "francisco-jose-lemos",
+      name: "Francisco José de Souza Lemos",
+      relation: "Trisavô de Alzira",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
+      note: ""
+    },
+
+    "vicencia-maria-jesus": {
+      id: "vicencia-maria-jesus",
+      name: "Vicência Maria de Jesus",
+      relation: "Trisavó de Alzira",
+      status: "confirmed",
+      dates: "",
+      place: "Bahia",
+      parents: [],
+      siblings: [],
+      facts: [{ label: "Fonte", value: "FamilySearch" }],
+      missing: "",
       note: ""
     },
 

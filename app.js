@@ -200,6 +200,11 @@
             .join(", ")}</div>`
         : "";
 
+    const avatarHtml =
+      person.photo && !person.living
+        ? `<img class="avatar" src="${escapeHtml(person.photo)}" alt="${escapeHtml(person.name)}" loading="lazy" onerror="this.remove()" />`
+        : "";
+
     return `
       <div class="tree-branch">
         ${parentsHtml}
@@ -214,7 +219,10 @@
             aria-label="Ver detalhes de ${escapeHtml(person.name)}"
           >
             <div class="card-top">
-              <h3 class="card-name">${escapeHtml(person.name)}</h3>
+              <div class="card-person-row">
+                ${avatarHtml}
+                <h3 class="card-name">${escapeHtml(person.name)}</h3>
+              </div>
               <i class="dot ${statusCls}" title="${escapeHtml(statusTitle)}" aria-label="${escapeHtml(statusTitle)}"></i>
             </div>
             <p class="card-rel">${escapeHtml(person.relation)}</p>
@@ -328,7 +336,13 @@
       });
     }
 
+    const detailPortraitHtml =
+      p.photo && !p.living
+        ? `<div class="detail-portrait-wrap"><img class="detail-portrait" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" onerror="this.parentElement.remove()" /></div>`
+        : "";
+
     detailBody.innerHTML = `
+      ${detailPortraitHtml}
       ${
         rows.length
           ? `<div class="detail-group">

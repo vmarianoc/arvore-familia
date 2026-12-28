@@ -573,6 +573,39 @@ button, input, select, textarea {
   gap: 8px;
 }
 
+.card-person-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--fill-2);
+  border: 0.5px solid var(--separator);
+}
+
+.detail-portrait-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.detail-portrait {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--separator);
+  box-shadow: var(--card-shadow);
+}
+
 .card-name {
   margin: 0;
   font-size: 0.9375rem;
